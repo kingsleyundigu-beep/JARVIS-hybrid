@@ -9,14 +9,14 @@ def test_basic_greeting_works_without_ai_provider() -> None:
     response = client.post("/api/chat", json={"message": "Hello, JARVIS"})
     assert response.status_code == 200
     assert response.json()["status"] == "local"
-    assert "local systems are online" in response.json()["message"]
+    assert "No cloud required" in response.json()["message"]
 
 
 def test_unknown_request_gets_honest_offline_fallback() -> None:
     response = client.post("/api/chat", json={"message": "Explain quantum entanglement"})
     assert response.status_code == 200
     assert response.json()["status"] == "local_fallback"
-    assert "AI service is currently offline" in response.json()["message"]
+    assert "cloud AI is currently offline" in response.json()["message"]
 
 
 def test_chat_rejects_empty_message() -> None:
