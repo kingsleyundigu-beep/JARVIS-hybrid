@@ -5,7 +5,7 @@ from backend.app.services.local_commands import handle_local_command
 
 def test_time_command_is_local_and_deterministic() -> None:
     fixed = datetime(2026, 12, 24, 15, 5, tzinfo=timezone.utc)
-    assert handle_local_command("what time is it", fixed) == "It is 03:05 PM."
+    assert handle_local_command("what time is it", fixed) == "It is 3:05 PM."
 
 
 def test_date_command_is_local_and_deterministic() -> None:
