@@ -1,0 +1,2 @@
+# Optional local microphone level monitor for Home Guardian.
+sounddevice>=0.5,<1
