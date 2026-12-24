@@ -10,6 +10,12 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Color;
 import android.graphics.RectF;
+import android.graphics.Path;
+import android.graphics.drawable.GradientDrawable;
+import android.app.ActivityManager;
+import android.os.StatFs;
+import android.os.BatteryManager;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Build;
 import android.media.MediaPlayer;
@@ -77,67 +83,192 @@ public class MainActivity extends Activity {
 
     private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density); }
 
+    private GradientDrawable panelBackground(int strokeColor) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.rgb(7, 20, 39));
+        bg.setCornerRadius(dp(12));
+        bg.setStroke(dp(1), strokeColor);
+        return bg;
+    }
+
+    private TextView label(String value, int size, int color) {
+        TextView t = new TextView(this);
+        t.setText(value);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        return t;
+    }
+
+    private LinearLayout panel(String heading) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(12), dp(10), dp(12), dp(10));
+        box.setBackground(panelBackground(Color.rgb(30, 112, 157)));
+        TextView title = label(heading, 10, Color.rgb(96, 211, 255));
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setLetterSpacing(.12f);
+        box.addView(title);
+        return box;
+    }
+
     private void buildInterface() {
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(20), dp(20), dp(20), dp(16));
-        root.setBackgroundColor(Color.rgb(4, 9, 22));
+        getWindow().setStatusBarColor(Color.rgb(3, 8, 18));
+        getWindow().setNavigationBarColor(Color.rgb(3, 8, 18));
+        getWindow().getDecorView().setSystemUiVisibility(0);
 
-        TextView brand = new TextView(this);
-        brand.setText("J.A.R.V.I.S.   //   CREATED BY KINGSLEY");
-        brand.setTextColor(Color.rgb(99, 218, 255));
-        brand.setTextSize(13);
-        brand.setLetterSpacing(.12f);
-        root.addView(brand);
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(12), dp(12), dp(12), dp(12));
+        page.setBackgroundColor(Color.rgb(3, 8, 18));
 
+        ScrollView pageScroll = new ScrollView(this);
+        pageScroll.setFillViewport(true);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView brand = label("◈  J.A.R.V.I.S.", 17, Color.rgb(112, 225, 255));
+        brand.setTypeface(Typeface.DEFAULT_BOLD);
+        brand.setLetterSpacing(.16f);
+        header.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView tagline = label("JUST A RATHER VERY\\nINTELLIGENT SYSTEM", 8, Color.rgb(115, 156, 185));
+        tagline.setGravity(Gravity.RIGHT);
+        header.addView(tagline);
+        content.addView(header);
+
+        TextView creator = label("CREATED BY KINGSLEY  •  PERSONAL AI SYSTEM", 8, Color.rgb(65, 140, 177));
+        creator.setPadding(0, dp(3), 0, dp(10));
+        content.addView(creator);
+
+        LinearLayout topPanels = new LinearLayout(this);
+        topPanels.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout clockPanel = panel("LOCAL TIME");
+        TextView clock = label(new java.text.SimpleDateFormat("HH:mm", Locale.UK).format(new java.util.Date()), 27, Color.rgb(180, 237, 255));
+        clock.setTypeface(Typeface.DEFAULT_BOLD);
+        clockPanel.addView(clock);
+        TextView date = label(new java.text.SimpleDateFormat("EEE, dd MMM yyyy", Locale.UK).format(new java.util.Date()), 9, Color.LTGRAY);
+        clockPanel.addView(date);
+        TextView location = label("HOME SYSTEM  •  ONLINE", 8, Color.rgb(91, 196, 228));
+        location.setPadding(0, dp(6), 0, 0);
+        clockPanel.addView(location);
+        topPanels.addView(clockPanel, new LinearLayout.LayoutParams(0, dp(104), 1));
+
+        LinearLayout stats = panel("SYSTEM STATUS");
+        ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
+        ((ActivityManager)getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(memory);
+        long totalMb = memory.totalMem / (1024 * 1024);
+        long freeMb = memory.availMem / (1024 * 1024);
+        int battery = 0;
+        try {
+            BatteryManager bm = (BatteryManager)getSystemService(BATTERY_SERVICE);
+            battery = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+        } catch (Exception ignored) {}
+        StatFs fs = new StatFs(getFilesDir().getAbsolutePath());
+        long freeGb = (fs.getAvailableBytes() / (1024L * 1024L * 1024L));
+        stats.addView(label("RAM     " + (totalMb-freeMb) + " / " + totalMb + " MB", 9, Color.rgb(208, 227, 242)));
+        stats.addView(label("STORAGE  " + freeGb + " GB free", 9, Color.rgb(208, 227, 242)));
+        stats.addView(label("BATTERY  " + battery + "%", 9, Color.rgb(208, 227, 242)));
+        topPanels.addView(stats, new LinearLayout.LayoutParams(0, dp(104), 1));
+        LinearLayout.LayoutParams topMargin = new LinearLayout.LayoutParams(-1, -2);
+        topMargin.bottomMargin = dp(8);
+        content.addView(topPanels, topMargin);
+
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setGravity(Gravity.CENTER);
+        hero.setBackground(panelBackground(Color.rgb(23, 91, 142)));
         OrbView orb = new OrbView(this);
-        LinearLayout.LayoutParams orbParams = new LinearLayout.LayoutParams(-1, dp(230));
-        orbParams.topMargin = dp(10);
-        root.addView(orb, orbParams);
+        hero.addView(orb, new LinearLayout.LayoutParams(-1, dp(210)));
+        TextView heroCaption = label("J.A.R.V.I.S. CORE  •  NEURAL INTERFACE", 9, Color.rgb(87, 204, 255));
+        heroCaption.setGravity(Gravity.CENTER);
+        heroCaption.setPadding(0, 0, 0, dp(9));
+        hero.addView(heroCaption);
+        LinearLayout.LayoutParams heroParams = new LinearLayout.LayoutParams(-1, -2);
+        heroParams.bottomMargin = dp(9);
+        content.addView(hero, heroParams);
 
-        status = new TextView(this);
-        status.setText("SYSTEMS STANDBY  •  LOCAL CORE READY");
-        status.setTextColor(Color.rgb(94, 210, 246));
+        status = label("SYSTEMS STANDBY  •  LOCAL CORE READY", 10, Color.rgb(99, 221, 255));
         status.setGravity(Gravity.CENTER);
-        status.setTextSize(11);
-        root.addView(status);
+        status.setPadding(0, dp(5), 0, dp(9));
+        content.addView(status);
 
-        ScrollView scroll = new ScrollView(this);
-        transcript = new TextView(this);
-        transcript.setTextColor(Color.rgb(221, 235, 248));
-        transcript.setTextSize(15);
-        transcript.setPadding(dp(4), dp(14), dp(4), dp(14));
-        scroll.addView(transcript);
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        LinearLayout shortcuts = panel("QUICK ACCESS");
+        String[][] apps = {{"YouTube","com.google.android.youtube"},{"Chrome","com.android.chrome"},
+            {"WhatsApp","com.whatsapp"},{"Gmail","com.google.android.gm"},
+            {"Camera","com.sec.android.app.camera"},{"Settings","com.android.settings"}};
+        for (int i=0;i<apps.length;i+=2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (int j=i;j<Math.min(i+2,apps.length);j++) {
+                final String appName=apps[j][0], pkg=apps[j][1];
+                Button shortcut=button("◉  "+appName);
+                shortcut.setTextSize(11);
+                row.addView(shortcut,new LinearLayout.LayoutParams(0,dp(40),1));
+                shortcut.setOnClickListener(v -> launchApp(pkg, appName));
+            }
+            shortcuts.addView(row);
+        }
+        LinearLayout.LayoutParams shortcutParams = new LinearLayout.LayoutParams(-1,-2);
+        shortcutParams.bottomMargin=dp(9);
+        content.addView(shortcuts,shortcutParams);
+
+        LinearLayout commandPanel = panel("TODAY'S SYSTEM CONTROLS");
+        LinearLayout commandRow = new LinearLayout(this);
+        commandRow.setOrientation(LinearLayout.HORIZONTAL);
+        Button wake = button("WAKE WORD");
+        Button phone = button("PHONE CONTROL");
+        commandRow.addView(wake,new LinearLayout.LayoutParams(0,dp(44),1));
+        commandRow.addView(phone,new LinearLayout.LayoutParams(0,dp(44),1));
+        commandPanel.addView(commandRow);
+        Button messages = button("WHATSAPP / GMAIL MESSAGE CENTRE");
+        commandPanel.addView(messages,new LinearLayout.LayoutParams(-1,dp(42)));
+        Button settings = button("BACKEND SETTINGS");
+        commandPanel.addView(settings,new LinearLayout.LayoutParams(-1,dp(40)));
+        LinearLayout.LayoutParams commandParams = new LinearLayout.LayoutParams(-1,-2);
+        commandParams.bottomMargin=dp(9);
+        content.addView(commandPanel,commandParams);
+
+        LinearLayout voicePanel = new LinearLayout(this);
+        voicePanel.setOrientation(LinearLayout.VERTICAL);
+        voicePanel.setPadding(dp(12),dp(10),dp(12),dp(10));
+        voicePanel.setGravity(Gravity.CENTER);
+        voicePanel.setBackground(panelBackground(Color.rgb(24,145,195)));
+        TextView voiceTitle = label("◉   HELLO, I'M J.A.R.V.I.S.",11,Color.rgb(130,231,255));
+        voiceTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        voicePanel.addView(voiceTitle);
+        TextView voiceHint = label("How can I help you today?",10,Color.LTGRAY);
+        voicePanel.addView(voiceHint);
+        Button mic = button("TAP TO SPEAK");
+        voicePanel.addView(mic,new LinearLayout.LayoutParams(-1,dp(44)));
+        LinearLayout.LayoutParams voiceParams = new LinearLayout.LayoutParams(-1,-2);
+        voiceParams.bottomMargin=dp(8);
+        content.addView(voicePanel,voiceParams);
+
+        LinearLayout chatPanel = panel("LIVE CONVERSATION");
+        ScrollView transcriptScroll = new ScrollView(this);
+        transcript = label("",12,Color.rgb(220,236,248));
+        transcript.setPadding(dp(4),dp(6),dp(4),dp(6));
+        transcriptScroll.addView(transcript);
+        chatPanel.addView(transcriptScroll,new LinearLayout.LayoutParams(-1,dp(95)));
+        content.addView(chatPanel);
+
+        pageScroll.addView(content);
+        page.addView(pageScroll,new LinearLayout.LayoutParams(-1,0,1));
 
         input = new EditText(this);
         input.setSingleLine(true);
-        input.setHint("Ask me anything...");
-        input.setHintTextColor(Color.rgb(108, 133, 157));
         input.setTextColor(Color.WHITE);
-        input.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(35, 164, 220)));
-        root.addView(input, new LinearLayout.LayoutParams(-1, dp(52)));
-
-        LinearLayout actions = new LinearLayout(this);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        Button mic = button("MIC");
-        Button send = button("SEND");
-        Button settings = button("API");
-        actions.addView(mic, new LinearLayout.LayoutParams(0, dp(48), 1));
-        actions.addView(send, new LinearLayout.LayoutParams(0, dp(48), 1));
-        actions.addView(settings, new LinearLayout.LayoutParams(0, dp(48), 1));
-        root.addView(actions);
-
-        LinearLayout controls = new LinearLayout(this);
-        controls.setOrientation(LinearLayout.HORIZONTAL);
-        Button wake = button("WAKE WORD");
-        Button phone = button("PHONE CONTROL");
-        controls.addView(wake, new LinearLayout.LayoutParams(0, dp(46), 1));
-        controls.addView(phone, new LinearLayout.LayoutParams(0, dp(46), 1));
-        root.addView(controls);
-        Button messages = button("WHATSAPP / GMAIL MESSAGES");
-        root.addView(messages, new LinearLayout.LayoutParams(-1, dp(46)));
-        setContentView(root);
+        input.setHint("Message J.A.R.V.I.S...");
+        input.setHintTextColor(Color.rgb(105,137,162));
+        input.setPadding(dp(12),0,dp(12),0);
+        input.setBackground(panelBackground(Color.rgb(32,132,180)));
+        LinearLayout.LayoutParams inputParams=new LinearLayout.LayoutParams(-1,dp(48));
+        inputParams.topMargin=dp(8);
+        page.addView(input,inputParams);
+        Button send=button("SEND MESSAGE");
+        page.addView(send,new LinearLayout.LayoutParams(-1,dp(42)));
+        setContentView(page);
 
         send.setOnClickListener(v -> sendMessage(input.getText().toString()));
         mic.setOnClickListener(v -> startListening());
@@ -145,6 +276,12 @@ public class MainActivity extends Activity {
         wake.setOnClickListener(v -> toggleWakeService());
         phone.setOnClickListener(v -> showPhoneControlHelp());
         messages.setOnClickListener(v -> showMessages());
+    }
+
+    private void launchApp(String packageName, String label) {
+        Intent launch = getPackageManager().getLaunchIntentForPackage(packageName);
+        if (launch != null) startActivity(launch);
+        else Toast.makeText(this, label + " is not installed or available.", Toast.LENGTH_SHORT).show();
     }
 
     private Button button(String label) {
