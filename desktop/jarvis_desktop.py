@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import os
+import ctypes
+import tempfile
 import subprocess
 import threading
 import time
@@ -181,15 +183,59 @@ class JarvisDesktop:
         self.busy = False
         self.status.configure(text="● " + ("ONLINE AI" if mode == "completed" else "LOCAL SYSTEM"),
                               fg=CYAN)
-        self.reply(answer)
+        self.reply(answer, use_fish=(mode == "completed"))
 
-    def reply(self, answer):
+    def reply(self, answer, use_fish=False):
         self.add_line("J.A.R.V.I.S.", answer, "jarvis")
-        self.speak(answer)
+        self.speak(answer, use_fish=use_fish)
 
-    def speak(self, text):
-        # Windows SAPI voice is an offline fallback; no credentials or shell text interpolation.
+    def speak(self, text, use_fish=False):
         safe_text = text[:1800]
+        if use_fish:
+            def fish_audio():
+                audio_path = None
+                alias = "jarvis_voice"
+                try:
+                    body = json.dumps({"text": safe_text}).encode("utf-8")
+                    request = Request(self.api_base + "/voice/speech", data=body,
+                                      headers={"Content-Type": "application/json"}, method="POST")
+                    with urlopen(request, timeout=50) as response:
+                        audio_bytes = response.read()
+                    if not audio_bytes:
+                        raise ValueError("Empty Fish Audio response")
+                    handle = tempfile.NamedTemporaryFile(prefix="jarvis-", suffix=".mp3", delete=False)
+                    audio_path = handle.name
+                    with handle:
+                        handle.write(audio_bytes)
+                    winmm = ctypes.windll.winmm
+                    command = f'open "{audio_path}" type mpegvideo alias {alias}'
+                    if winmm.mciSendStringW(command, None, 0, None) != 0:
+                        raise RuntimeError("Windows could not open the generated MP3")
+                    try:
+                        if winmm.mciSendStringW(f"play {alias} wait", None, 0, None) != 0:
+                            raise RuntimeError("Windows could not play the generated MP3")
+                    finally:
+                        winmm.mciSendStringW(f"close {alias}", None, 0, None)
+                except Exception:
+                    if audio_path:
+                        try:
+                            os.unlink(audio_path)
+                        except OSError:
+                            pass
+                    self.speak_sapi(safe_text)
+                    return
+                finally:
+                    if audio_path:
+                        try:
+                            os.unlink(audio_path)
+                        except OSError:
+                            pass
+            threading.Thread(target=fish_audio, daemon=True).start()
+            return
+        self.speak_sapi(safe_text)
+
+    def speak_sapi(self, safe_text):
+        # Built-in Windows UK English speech is the offline fallback; no credentials or shell text interpolation.
         script = (
             "Add-Type -AssemblyName System.Speech; "
             "$s=New-Object System.Speech.Synthesis.SpeechSynthesizer; "
