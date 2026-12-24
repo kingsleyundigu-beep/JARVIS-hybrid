@@ -12,7 +12,8 @@ J.A.R.V.I.S. is a privacy-conscious hybrid assistant designed to pair an Android
 
 ## Repository layout
 - `backend/` — Python FastAPI service and automated tests.
-- `android/` — Android companion planning and implementation notes.
+- `desktop/` — Windows desktop interface, offline command core and launcher.
+- `android/` — Native Android companion app and build workflow.
 - `docs/` — architecture, roadmap and security decisions.
 
 ## Quick start (Windows / Python 3.11+)
@@ -27,7 +28,7 @@ J.A.R.V.I.S. is a privacy-conscious hybrid assistant designed to pair an Android
 
 Run tests with `python -m pytest backend/tests -q`.
 
-## Local credentials
+## Windows desktop app\n\nSee [Windows Desktop](desktop/README.md). With Python 3.11+ installed, double-click `desktop/Start-JARVIS.bat`. The desktop client opens in offline mode and can connect to the local API at `http://127.0.0.1:8000/api`. A Windows CI workflow tests the client and packages a portable EXE artifact.\n\n## Local credentials
 - Create API keys in the provider's official account dashboard.
 - Put secrets only in the local root `.env` file. Never paste them into chat, source code, screenshots, GitHub issues, or commits.
 - If a key has ever been committed or shared, revoke it and create a replacement.
@@ -38,6 +39,6 @@ Run tests with `python -m pytest backend/tests -q`.
 Never commit API keys, tokens, passwords, private configuration, personal data, or local database files. Keep the backend bound to localhost during development. Remote phone-to-PC access will require authenticated pairing, encrypted transport, scoped permissions and explicit confirmation for consequential actions.
 
 ## Status
-The FastAPI backend, OpenAI Responses API adapter, J.A.R.V.I.S. personality prompt and Fish Audio speech route are implemented with automated tests. Live provider authentication still requires private local credentials. Conversation persistence, voice streaming, Android UI, device pairing, camera/vision and Windows automation remain roadmap items until implemented and tested.
+The FastAPI backend, OpenAI Responses API adapter, J.A.R.V.I.S. personality prompt, Fish Audio speech route, starter Android app and Windows desktop client are implemented. Live provider authentication still requires private local credentials. Fish Audio playback in the desktop and Android clients, conversation persistence, secure device pairing, camera/vision and safe Windows automation remain roadmap items until implemented and tested.
 
 See [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md), and [Security Model](docs/SECURITY_MODEL.md).
