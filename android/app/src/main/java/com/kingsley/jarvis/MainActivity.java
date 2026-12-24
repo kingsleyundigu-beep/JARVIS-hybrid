@@ -141,7 +141,8 @@ public class MainActivity extends Activity {
         mic.setOnClickListener(v -> startListening());
         settings.setOnClickListener(v -> showApiSettings());
         wake.setOnClickListener(v -> toggleWakeService());
-        phone.setOnClickListener(v -> showPhoneControlHelp());\n        messages.setOnClickListener(v -> showMessages());
+        phone.setOnClickListener(v -> showPhoneControlHelp());
+        messages.setOnClickListener(v -> showMessages());
     }
 
     private Button button(String label) {
