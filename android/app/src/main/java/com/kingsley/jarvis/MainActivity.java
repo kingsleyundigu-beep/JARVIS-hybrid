@@ -64,6 +64,11 @@ public class MainActivity extends Activity {
         });
         buildInterface();
         append("J.A.R.V.I.S.", "Good evening. Local interface online. Shall we make something brilliant?");
+        if (getIntent().getBooleanExtra("jarvis_wake_detected", false)) {
+            startService(new Intent(this, WakeWordService.class).setAction(WakeWordService.ACTION_STOP));
+            input.postDelayed(this::startListening, 500);
+            getIntent().removeExtra("jarvis_wake_detected");
+        }
     }
 
     private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density); }
@@ -118,6 +123,14 @@ public class MainActivity extends Activity {
         actions.addView(send, new LinearLayout.LayoutParams(0, dp(48), 1));
         actions.addView(settings, new LinearLayout.LayoutParams(0, dp(48), 1));
         root.addView(actions);
+
+        LinearLayout controls = new LinearLayout(this);
+        controls.setOrientation(LinearLayout.HORIZONTAL);
+        Button wake = button("WAKE WORD");
+        Button phone = button("PHONE CONTROL");
+        controls.addView(wake, new LinearLayout.LayoutParams(0, dp(46), 1));
+        controls.addView(phone, new LinearLayout.LayoutParams(0, dp(46), 1));
+        root.addView(controls);
         setContentView(root);
 
         send.setOnClickListener(v -> sendMessage(input.getText().toString()));
