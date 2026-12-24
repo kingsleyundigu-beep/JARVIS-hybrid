@@ -6,6 +6,7 @@ import os
 import ctypes
 import tempfile
 import subprocess
+import sys
 import threading
 import time
 import tkinter as tk
@@ -15,6 +16,7 @@ from urllib.request import Request, urlopen
 from pathlib import Path
 
 from jarvis_core import local_reply, parse_timer, format_duration
+from home_guardian import HomeGuardian
 
 BG = "#07111f"
 PANEL = "#0d1b2c"
@@ -34,6 +36,8 @@ class JarvisDesktop:
         self.config_dir.mkdir(parents=True, exist_ok=True)
         self.settings_path = self.config_dir / "desktop.json"
         self.api_base = self.load_api_base()
+        self.guardian_autostart = self.load_guardian_autostart()
+        self.home_guardian = HomeGuardian(self.guardian_event, self.guardian_status_update)
         self.busy = False
         self.timer_job = None
         self.timer_end = 0.0
@@ -42,6 +46,8 @@ class JarvisDesktop:
         self.animate_orb()
         self.refresh_api_status()
         self.root.protocol("WM_DELETE_WINDOW", self.close)
+        if self.guardian_autostart:
+            self.root.after(2200, lambda: self.start_home_guardian(confirm=False))
 
     def load_api_base(self):
         try:
@@ -52,9 +58,26 @@ class JarvisDesktop:
             return "http://127.0.0.1:8000/api"
 
     def save_api_base(self):
-        self.settings_path.write_text(
-            json.dumps({"api_base": self.api_base}, indent=2), encoding="utf-8"
-        )
+        settings = self.load_settings()
+        settings["api_base"] = self.api_base
+        settings["home_guardian_autostart"] = self.guardian_autostart
+        self.settings_path.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+
+    def load_settings(self):
+        try:
+            value = json.loads(self.settings_path.read_text(encoding="utf-8"))
+            return value if isinstance(value, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def load_guardian_autostart(self):
+        return bool(self.load_settings().get("home_guardian_autostart", False))
+
+    def save_guardian_autostart(self):
+        settings = self.load_settings()
+        settings["api_base"] = self.api_base
+        settings["home_guardian_autostart"] = self.guardian_autostart
+        self.settings_path.write_text(json.dumps(settings, indent=2), encoding="utf-8")
 
     def build_ui(self):
         header = tk.Frame(self.root, bg=BG)
@@ -108,6 +131,22 @@ class JarvisDesktop:
         tk.Button(controls, text="MIC", command=self.listen, bg=PANEL, fg=CYAN,
                   activebackground="#173750", relief="flat", padx=16, pady=10).pack(side="right", padx=8)
 
+        guardian_bar = tk.Frame(self.root, bg=BG)
+        guardian_bar.pack(fill="x", padx=24, pady=(0, 6))
+        tk.Button(guardian_bar, text="START HOME GUARDIAN", command=self.start_home_guardian,
+                  bg="#123d56", fg=TEXT, activebackground=CYAN, relief="flat",
+                  padx=12, pady=8).pack(side="left")
+        self.guardian_auto_button = tk.Button(
+            guardian_bar, text=self.guardian_autostart_label(), command=self.toggle_guardian_autostart,
+            bg=PANEL, fg=CYAN, activebackground="#173750", relief="flat", padx=12, pady=8
+        )
+        self.guardian_auto_button.pack(side="left", padx=8)
+        self.guardian_status = tk.Label(
+            guardian_bar, text="HOME GUARDIAN OFF", fg=MUTED, bg=BG,
+            font=("Segoe UI", 8, "bold")
+        )
+        self.guardian_status.pack(side="right")
+
         footer = tk.Frame(self.root, bg=BG)
         footer.pack(fill="x", padx=24, pady=(0, 16))
         tk.Button(footer, text="API SETTINGS", command=self.api_settings, bg=BG, fg=MUTED,
@@ -117,6 +156,102 @@ class JarvisDesktop:
         tk.Label(footer, text="Offline commands: help • time • date • arithmetic • timers",
                  fg=MUTED, bg=BG, font=("Segoe UI", 8)).pack(side="right")
         self.add_line("J.A.R.V.I.S.", "Desktop interface initialised. Local systems are ready. How may I assist?", "jarvis")
+
+    def guardian_autostart_label(self):
+        return "AUTO-START: ON" if self.guardian_autostart else "AUTO-START: OFF"
+
+    def guardian_status_update(self, status):
+        self.root.after(0, lambda: self.guardian_status.configure(
+            text=status, fg=CYAN if "MONITORING" in status else MUTED
+        ))
+
+    def guardian_event(self, message):
+        def show_alert():
+            self.add_line("HOME GUARDIAN ALERT", message, "system")
+            self.root.bell()
+            self.guardian_status.configure(text="POSSIBLE LOUD-SOUND EVENT", fg="#ffcc66")
+        self.root.after(0, show_alert)
+
+    def start_home_guardian(self, confirm=True):
+        if self.home_guardian.running:
+            return
+        if confirm:
+            approved = messagebox.askyesno(
+                "Enable Home Guardian",
+                "Before enabling, make sure everyone in the household and visitors "
+                "have been informed. Home Guardian analyses microphone loudness locally "
+                "only; it does not record, transcribe, identify speakers, or upload audio. "
+                "Loud TV, music, or appliances may also trigger an alert. Continue?"
+            )
+            if not approved:
+                return
+        try:
+            self.home_guardian.start()
+            self.add_line(
+                "SYSTEM",
+                "Home Guardian is active. Only local sound levels are analysed; "
+                "no conversation audio is stored or sent.",
+                "system",
+            )
+        except RuntimeError as exc:
+            messagebox.showerror("Home Guardian unavailable", str(exc))
+
+    def stop_home_guardian(self):
+        self.home_guardian.stop()
+        self.add_line("SYSTEM", "Home Guardian microphone monitoring stopped.", "system")
+
+    def toggle_guardian_autostart(self):
+        if self.guardian_autostart:
+            self.guardian_autostart = False
+            try:
+                import winreg
+                key = winreg.OpenKey(
+                    winreg.HKEY_CURRENT_USER,
+                    r"Software\Microsoft\Windows\CurrentVersion\Run",
+                    0, winreg.KEY_SET_VALUE,
+                )
+                with key:
+                    try:
+                        winreg.DeleteValue(key, "JARVISHomeGuardian")
+                    except FileNotFoundError:
+                        pass
+            except (ImportError, OSError):
+                messagebox.showerror("Auto-start", "Could not remove the Windows sign-in startup entry.")
+                self.guardian_autostart = True
+                return
+            self.save_guardian_autostart()
+            self.guardian_auto_button.configure(text=self.guardian_autostart_label())
+            return
+
+        approved = messagebox.askyesno(
+            "Home Guardian auto-start",
+            "Enable J.A.R.V.I.S. to open visibly when you sign in to Windows and start "
+            "Home Guardian automatically? Only do this after informing everyone who may "
+            "be in the monitored area. The app window and monitoring indicator remain visible."
+        )
+        if not approved:
+            return
+        try:
+            import winreg
+            if getattr(sys, "frozen", False):
+                command = '"{}"'.format(sys.executable)
+            else:
+                command = '"{}" "{}"'.format(sys.executable, str(Path(__file__).resolve()))
+            key = winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER,
+                r"Software\Microsoft\Windows\CurrentVersion\Run",
+                0, winreg.KEY_SET_VALUE,
+            )
+            with key:
+                winreg.SetValueEx(key, "JARVISHomeGuardian", 0, winreg.REG_SZ, command)
+        except (ImportError, OSError) as exc:
+            messagebox.showerror("Auto-start unavailable", str(exc))
+            return
+        self.guardian_autostart = True
+        self.save_guardian_autostart()
+        self.guardian_auto_button.configure(text=self.guardian_autostart_label())
+        if not self.home_guardian.running:
+            self.start_home_guardian(confirm=False)
 
     def add_line(self, speaker, message, tag):
         self.transcript.configure(state="normal")
@@ -325,6 +460,7 @@ class JarvisDesktop:
     def close(self):
         if self.timer_job:
             self.root.after_cancel(self.timer_job)
+        self.home_guardian.stop()
         self.root.destroy()
 
 
