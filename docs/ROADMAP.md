@@ -43,7 +43,8 @@
 - [ ] AI-generated message drafts with explicit per-message user initiation, privacy disclosure and review/approval before sending.
 - [ ] Gmail API OAuth integration for richer email access, with scoped read/draft permissions.
 - [ ] WhatsApp-supported reply integration; no unofficial scraping or automated sending.
-- [ ] AI call receptionist with transparent introduction, voicemail capture when unavailable, and live transfer to the user through a supported SIP/VoIP bridge.
+- [ ] Wi-Fi-only app-to-app internet calling using a non-phone-number J.A.R.V.I.S. contact ID; keep the personal Safaricom number and SIM unchanged. See `docs/INTERNET_CALLING.md`.
+- [ ] Secure signalling, WebRTC audio, incoming-call notifications, AI receptionist greeting/message-taking, and explicit warm transfer to the user's app; no paid telephony or call forwarding by default.
 - [ ] Verify legal consent, recording notices, data retention and emergency-call behaviour before enabling call automation.
 - [ ] Opt-in camera/vision and face recognition with clear privacy controls.
 - [ ] Allowlisted Windows actions only; no arbitrary shell execution.
