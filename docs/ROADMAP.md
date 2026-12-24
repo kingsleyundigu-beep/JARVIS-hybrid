@@ -5,18 +5,23 @@
 - [x] Add minimal backend health service and tests.
 - [x] Add CI workflow for Python 3.11 and 3.12.
 - [x] Add validated local settings and chat API boundary.
-- [ ] Confirm CI passes on GitHub Actions.
+- [ ] Confirm CI passes after every change.
 
 ## Phase 2 — Assistant engine
 - [x] Define provider interface and orchestration boundary.
-- [ ] Implement and test a real model-provider adapter.
+- [ ] Implement and test a real language-model provider adapter.
 - [ ] Add conversation persistence only after retention and deletion controls are designed.
 - [ ] Add structured tool registry and permission policy.
+- [ ] Connect J.A.R.V.I.S. personality instructions to the language-model adapter.
 
 ## Phase 3 — Voice and experience
-- [ ] Speech input and output abstractions.
-- [ ] Dark cyan holographic interface and animated visualizer.
-- [ ] Responsive UI performance testing on entry-level Android hardware.
+- [x] Add Fish Audio TTS configuration using the user's selected voice ID.
+- [x] Add a guarded speech synthesis API route.
+- [ ] Configure and test a private Fish Audio API key locally.
+- [ ] Add streaming speech playback and interruption.
+- [ ] Add speech input (STT) and voice activity handling.
+- [ ] Build the dark cyan holographic interface and animated visualizer.
+- [ ] Test responsiveness and memory use on entry-level Android hardware.
 
 ## Phase 4 — Device companions
 - [ ] Windows tray/service integration.
