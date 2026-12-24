@@ -1,45 +1,51 @@
 # Roadmap
 
 ## Phase 1 — Safe foundation
-- [x] Create clean hybrid repository and security baseline.
-- [x] Add minimal backend health service and tests.
-- [x] Add CI workflow for Python 3.11 and 3.12.
-- [x] Add validated local settings and chat API boundary.
-- [x] Confirm CI passes after every change.
+- [x] Clean hybrid repository and security baseline.
+- [x] FastAPI health and chat API with automated tests.
+- [x] Python CI for supported versions.
+- [x] Validated local settings and server-side provider credentials.
+- [x] OpenAI Responses API adapter and canonical J.A.R.V.I.S. personality prompt.
 
-## Phase 2 — Assistant engine (local-first)
-- [x] Handle greetings, help, time, date and safe arithmetic locally without an AI provider.
-- [x] Return an honest offline fallback for cloud-only questions when the provider is unavailable.
-- [x] Add a process-local countdown timer API with create, poll, completion and cancellation.
-- [ ] Add natural-language timer intents to chat and a user-facing timer interface.
-- [ ] Expand the local intent registry with reminders and device status.
-- [ ] Add local storage with user-controlled retention and deletion.
-- [x] Define provider interface and orchestration boundary.
-- [x] Implement OpenAI Responses API adapter with server-side credentials.
-- [x] Connect J.A.R.V.I.S. personality instructions to model requests.
-- [ ] Add multi-turn conversation context and persistence only after retention and deletion controls are designed.
-- [ ] Add structured tool registry and permission policy.
-- [ ] Add usage limits, timeout policy and cost controls.
+## Phase 2 — Local-first assistant engine
+- [x] Offline greetings, help, time, date and safe arithmetic.
+- [x] Honest fallback when cloud AI is unavailable.
+- [x] Countdown timer API and natural-language timer creation.
+- [x] Desktop offline command engine and one visible countdown timer.
+- [x] Android on-device offline command engine and one active countdown timer.
+- [ ] Timer list, multiple named timers in each client, and desktop/Android notifications.
+- [ ] Local storage with user-controlled retention, export and deletion.
+- [ ] Multi-turn conversation context after retention and deletion controls are designed.
+- [ ] Structured tool registry, permission policy, usage limits and cost controls.
 
 ## Phase 3 — Voice and experience
-- [x] Add Fish Audio TTS configuration using the user's selected voice ID.
-- [x] Add a guarded speech synthesis API route.
-- [ ] Configure and test a private Fish Audio API key locally.
-- [ ] Configure and test a private OpenAI API key locally.
-- [ ] Add streaming speech playback and interruption.
-- [ ] Add speech input (STT) and voice activity handling.
-- [ ] Add offline speech recognition and system TTS fallback; Fish Audio remains an enhancement.
-- [ ] Build the dark cyan holographic interface and animated visualizer.
-- [ ] Test responsiveness and memory use on entry-level Android hardware.
+- [x] Fish Audio TTS backend route and selected voice reference ID.
+- [x] Fish Audio playback path in Android and Windows clients for online AI replies.
+- [x] Android system TTS and Windows SAPI fallback for offline replies or unavailable Fish Audio.
+- [x] Android speech-recognition input and Windows speech-recognition input.
+- [x] Dark cyan interface and animated visualizer on both clients.
+- [ ] Configure and live-test the user's private Fish Audio API key.
+- [ ] Configure and live-test the user's private OpenAI API key.
+- [ ] Add speech streaming, interruption and robust voice activity handling.
+- [ ] Test responsiveness, battery and memory use on the target Android phone.
 
-## Phase 4 — Device companions
-- [ ] Windows tray/service integration.
-- [ ] Android companion app and lifecycle-safe background behavior.
-- [ ] Authenticated pairing, revocation and encrypted sync.
+## Phase 4 — Device companions and pairing
+- [x] Windows desktop chat client with local-first operation.
+- [x] Android companion app with local-first operation.
+- [x] CI packaging for a portable Windows executable and Android debug APK.
+- [ ] Authenticated phone-to-PC pairing, device revocation and encrypted transport.
+- [ ] Lifecycle-safe background service and cross-device sync.
+- [ ] Production signing, installer/release process and update channel.
 
 ## Phase 5 — Carefully scoped capabilities
-- [ ] Opt-in camera/vision.
-- [ ] Allowlisted Windows actions.
-- [ ] Confirmation gates, audit events and security tests.
+- [ ] Opt-in camera/vision and face recognition with clear privacy controls.
+- [ ] Allowlisted Windows actions only; no arbitrary shell execution.
+- [ ] Confirmation gates, audit events and security tests before consequential actions.
 
-A phase is complete only when its code, tests and documentation are present. The current timer registry is volatile: timers are lost when the API process restarts, and clients must poll the timer endpoint for completion. It does not yet send desktop or phone notifications. Keep the API bound to 127.0.0.1 until authenticated pairing, TLS, rate limiting and threat-model review are complete. Roadmap checkboxes must not be treated as live external integrations: real API credentials and authenticated tests are still required.
+## Release gates
+
+A release is ready only when the latest Android and Windows builds pass, artifacts are available, offline tests pass, provider integrations are tested with the user's own credentials, and installation is verified on the target devices.
+
+The backend must remain bound to `127.0.0.1` during development. The Android client accepts the emulator's local address or HTTPS; plain HTTP phone-to-PC LAN access is intentionally disabled. Do not expose the API publicly. Authenticated pairing, encrypted transport, rate limiting and threat-model review are required before remote device access.
+
+Timers are currently volatile and limited to one active countdown in each client UI. Timers are lost when the client or backend process closes; durable reminders and OS notifications are not implemented. Fish Audio and OpenAI credentials are private user-owned credentials: a configured flag only means a non-empty key exists, not that authentication, permissions, credits or billing have been verified.
