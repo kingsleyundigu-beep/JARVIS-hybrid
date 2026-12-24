@@ -26,7 +26,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
+import android.widget.Toast;\nimport android.provider.Settings;\nimport android.content.ClipData;\nimport android.content.ClipboardManager;\nimport org.json.JSONArray;
 
 import org.json.JSONObject;
 
@@ -137,7 +137,7 @@ public class MainActivity extends Activity {
         mic.setOnClickListener(v -> startListening());
         settings.setOnClickListener(v -> showApiSettings());
         wake.setOnClickListener(v -> toggleWakeService());
-        phone.setOnClickListener(v -> showPhoneControlHelp());
+        phone.setOnClickListener(v -> showPhoneControlHelp());\n        messages.setOnClickListener(v -> showMessages());
     }
 
     private Button button(String label) {
@@ -366,6 +366,100 @@ public class MainActivity extends Activity {
         else startService(service);
         prefs.edit().putBoolean("wake_enabled", true).apply();
         status.setText("WAKE WORD  •  STARTING");
+    }
+
+    private boolean isNotificationAccessEnabled() {
+        String enabled = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+        return enabled != null && enabled.contains(getPackageName());
+    }
+
+    private void showMessages() {
+        if (!isNotificationAccessEnabled()) {
+            new AlertDialog.Builder(this)
+                .setTitle("Enable message access")
+                .setMessage("To read incoming WhatsApp and Gmail notification previews, enable J.A.R.V.I.S. under Android Notification access. Android will show a warning because this permission can expose notification content. Only enable it if you trust this app. J.A.R.V.I.S. stores up to 25 recent previews locally on this phone.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Open settings", (d, w) -> {
+                    try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }
+                    catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+                }).show();
+            return;
+        }
+        try {
+            JSONArray messages = new JSONArray(getSharedPreferences("jarvis_messages", MODE_PRIVATE)
+                    .getString("recent_messages", "[]"));
+            if (messages.length() == 0) {
+                new AlertDialog.Builder(this).setTitle("Message centre")
+                    .setMessage("No WhatsApp or Gmail notification previews have been received yet. New notifications will appear here while notification access is enabled.")
+                    .setPositiveButton("Understood", null).show();
+                return;
+            }
+            String[] labels = new String[messages.length()];
+            for (int i = 0; i < messages.length(); i++) {
+                JSONObject item = messages.getJSONObject(i);
+                String body = item.optString("text", "").replace("\\n", " ");
+                if (body.length() > 72) body = body.substring(0, 69) + "...";
+                labels[i] = item.optString("source", "Message") + " • "
+                    + item.optString("sender", "Unknown") + "\\n" + body;
+            }
+            new AlertDialog.Builder(this).setTitle("Recent messages")
+                .setItems(labels, (dialog, which) -> showMessageDetail(messages.optJSONObject(which)))
+                .setNeutralButton("Clear history", (dialog, which) ->
+                    getSharedPreferences("jarvis_messages", MODE_PRIVATE).edit().remove("recent_messages").apply())
+                .setNegativeButton("Close", null).show();
+        } catch (Exception error) {
+            Toast.makeText(this, "Could not read the local message list.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void showMessageDetail(JSONObject item) {
+        if (item == null) return;
+        String source = item.optString("source", "Message");
+        String sender = item.optString("sender", "Unknown sender");
+        String body = item.optString("text", "");
+        String pkg = item.optString("package", "");
+        new AlertDialog.Builder(this)
+            .setTitle(source + " • " + sender)
+            .setMessage(body)
+            .setPositiveButton("Read aloud", (d, w) -> {
+                if (tts != null && !body.isEmpty())
+                    tts.speak(source + " message from " + sender + ". " + body,
+                        TextToSpeech.QUEUE_FLUSH, null, "jarvis-message-read");
+            })
+            .setNeutralButton("Draft reply", (d, w) -> showReplyDraft(source, pkg, sender, body))
+            .setNegativeButton("Open app", (d, w) -> openMessageApp(pkg))
+            .show();
+    }
+
+    private void showReplyDraft(String source, String pkg, String sender, String original) {
+        String suggestion = original.contains("?")
+            ? "Thanks for your message. I'll check this and get back to you shortly."
+            : "Thanks for the update. I'll get back to you if I need anything further.";
+        EditText draft = new EditText(this);
+        draft.setText(suggestion);
+        draft.setMinLines(3);
+        draft.setTextColor(Color.WHITE);
+        draft.setHintTextColor(Color.LTGRAY);
+        new AlertDialog.Builder(this)
+            .setTitle("Review " + source + " reply")
+            .setMessage("Draft for " + sender + ". Edit it, then copy it into the conversation. J.A.R.V.I.S. will not send it.")
+            .setView(draft)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Copy draft", (d, w) -> {
+                String text = draft.getText().toString().trim();
+                if (text.isEmpty()) return;
+                ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                clipboard.setPrimaryClip(ClipData.newPlainText("J.A.R.V.I.S. reply draft", text));
+                Toast.makeText(this, "Draft copied. Open the conversation and review it before sending.", Toast.LENGTH_LONG).show();
+                openMessageApp(pkg);
+            }).show();
+    }
+
+    private void openMessageApp(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return;
+        Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+        if (launch != null) startActivity(launch);
+        else Toast.makeText(this, "The original messaging app is unavailable.", Toast.LENGTH_SHORT).show();
     }
 
     private void showPhoneControlHelp() {
