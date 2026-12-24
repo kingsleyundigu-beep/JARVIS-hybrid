@@ -29,6 +29,25 @@ Install backend dependencies only if you want the API and provider features:
 
 The desktop client uses Fish Audio for online AI replies when the backend has a valid Fish Audio key. Windows SAPI remains the offline voice fallback. The Fish Audio reference ID is configured in the backend; the private `FISH_API_KEY` must be set in the local root `.env` and must never be placed in this app or repository. Fish Audio playback still needs a live account test.
 
+## Home Guardian (optional)
+
+Install its local microphone dependency:
+
+`py -3 -m pip install -r desktop/requirements-home-guardian.txt`
+
+Start J.A.R.V.I.S. and choose **START HOME GUARDIAN**. The app asks you to
+confirm that household members and visitors have been informed. Its visible
+status indicates when microphone loudness monitoring is active. Choose **STOP**
+to end it. **AUTO-START: ON/OFF** controls whether J.A.R.V.I.S. opens visibly
+at Windows sign-in and starts monitoring; this is off by default and requires
+separate confirmation.
+
+This first version detects sustained loud audio only. It cannot tell whether
+people are arguing, understand spoken questions, or identify danger. TV,
+music, appliances, and raised voices may all trigger an alert. Audio is
+processed locally for loudness and is not recorded, transcribed, or uploaded.
+See [Home Guardian design and limitations](../docs/HOME_GUARDIAN.md).
+
 ## Current limitations
 
 - The CI workflow packages a portable `JARVIS.exe` artifact; it is not a signed installer.
