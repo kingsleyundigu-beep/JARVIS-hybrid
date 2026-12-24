@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
             field.setHint("Picovoice AccessKey");
             new AlertDialog.Builder(this)
                 .setTitle("Configure voice awakener")
-                .setMessage("Create a private Picovoice AccessKey and a custom English wake-word model for “Hey J.A.R.V.I.S.”. Your key stays on this phone; do not send it in chat.")
+                .setMessage("Create a private Picovoice AccessKey and download a custom English wake-word .ppn model for “Hey J.A.R.V.I.S.” from the Picovoice Console. Your key stays on this phone; do not send it in chat. You will select the model file next.")
                 .setView(field)
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Save and continue", (dialog, which) -> {
@@ -311,10 +311,39 @@ public class MainActivity extends Activity {
                         return;
                     }
                     prefs.edit().putString("picovoice_access_key", value).apply();
-                    requestWakePermissions();
+                    selectWakeModel();
                 }).show();
+        } else if (prefs.getString("wake_model_path", "").isEmpty()) {
+            selectWakeModel();
         } else {
             requestWakePermissions();
+        }
+    }
+
+    private void selectWakeModel() {
+        Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        picker.addCategory(Intent.CATEGORY_OPENABLE);
+        picker.setType("*/*");
+        startActivityForResult(picker, 43);
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 43 && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            try {
+                File destination = new File(getFilesDir(), "jarvis_android.ppn");
+                try (InputStream in = getContentResolver().openInputStream(data.getData());
+                     FileOutputStream out = new FileOutputStream(destination)) {
+                    byte[] buffer = new byte[8192];
+                    int count;
+                    while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                }
+                prefs.edit().putString("wake_model_path", destination.getAbsolutePath()).apply();
+                Toast.makeText(this, "Custom wake-word model saved privately.", Toast.LENGTH_SHORT).show();
+                requestWakePermissions();
+            } catch (Exception error) {
+                Toast.makeText(this, "Could not import that model file.", Toast.LENGTH_LONG).show();
+            }
         }
     }
 
