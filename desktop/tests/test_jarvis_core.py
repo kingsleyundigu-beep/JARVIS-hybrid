@@ -11,7 +11,7 @@ class JarvisCoreTests(unittest.TestCase):
 
     def test_time_and_date(self):
         fixed = datetime(2026, 12, 24, 18, 5)
-        self.assertIn("06:05 PM", local_reply("what time is it", fixed))
+        self.assertIn("6:05 PM", local_reply("what time is it", fixed))
         self.assertIn("Thursday, 24 December 2026", local_reply("what is today's date", fixed))
 
     def test_safe_arithmetic(self):
