@@ -38,6 +38,13 @@
 - [ ] Production signing, installer/release process and update channel.
 
 ## Phase 5 — Carefully scoped capabilities
+- [x] Android opt-in WhatsApp/Gmail notification-preview reader with a 25-item local history and explicit read-aloud action.
+- [x] Editable offline reply starter with copy-to-clipboard; user must paste, review and send in the original app.
+- [ ] AI-generated message drafts with explicit per-message user initiation, privacy disclosure and review/approval before sending.
+- [ ] Gmail API OAuth integration for richer email access, with scoped read/draft permissions.
+- [ ] WhatsApp-supported reply integration; no unofficial scraping or automated sending.
+- [ ] AI call receptionist with transparent introduction, voicemail capture when unavailable, and live transfer to the user through a supported SIP/VoIP bridge.
+- [ ] Verify legal consent, recording notices, data retention and emergency-call behaviour before enabling call automation.
 - [ ] Opt-in camera/vision and face recognition with clear privacy controls.
 - [ ] Allowlisted Windows actions only; no arbitrary shell execution.
 - [ ] Confirmation gates, audit events and security tests before consequential actions.
