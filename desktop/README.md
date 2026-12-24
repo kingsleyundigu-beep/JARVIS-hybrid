@@ -21,16 +21,17 @@ Install backend dependencies only if you want the API and provider features:
 - Local-first greetings, help, time, date, safe arithmetic and countdown timers.
 - Online AI requests through the local FastAPI backend; a clear offline fallback if it is unavailable.
 - Windows Speech Recognition through the installed Windows speech engine (MIC button).
-- Offline Windows SAPI text-to-speech with an English (UK) voice where installed.
+- Fish Audio speech for successful online AI replies, using the backend `/api/voice/speech` route.
+- Offline Windows SAPI text-to-speech with an English (UK) voice where installed; it is the fallback when Fish Audio or the backend is unavailable.
 - Local API address saved under the current Windows user's AppData folder.
 
 ## Voice and Fish Audio
 
-The desktop client currently uses Windows speech recognition and Windows SAPI for its offline voice path. The Fish Audio reference ID remains configured in the backend. Fish Audio speech is **not yet played by this desktop client**; that requires a tested audio playback dependency and backend integration. The Fish Audio API key must stay in the local root `.env`, never in this app or repository.
+The desktop client uses Fish Audio for online AI replies when the backend has a valid Fish Audio key. Windows SAPI remains the offline voice fallback. The Fish Audio reference ID is configured in the backend; the private `FISH_API_KEY` must be set in the local root `.env` and must never be placed in this app or repository. Fish Audio playback still needs a live account test.
 
 ## Current limitations
 
-- This is a Python desktop application, not yet a packaged installer or standalone EXE.
+- The CI workflow packages a portable `JARVIS.exe` artifact; it is not a signed installer.
 - Complex AI requests require the local backend and valid provider credentials.
 - Timer state is held in the desktop process and is lost when the app closes.
 - Speech recognition depends on Windows language packs, microphone permissions and a working input device.
