@@ -34,7 +34,7 @@ class Settings:
             environment=os.getenv("JARVIS_ENV", "development"),
             host=host,
             port=port,
-            fish_audio_api_key=os.getenv("FISH_AUDIO_API_KEY", ""),
+            fish_audio_api_key=os.getenv("FISH_API_KEY", ""),
             fish_audio_reference_id=os.getenv(
                 "FISH_AUDIO_REFERENCE_ID",
                 "29c31f6e158c4c8f84c14f9f3d8ba008",
