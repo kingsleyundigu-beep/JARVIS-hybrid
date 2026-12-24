@@ -12,7 +12,7 @@ import android.os.Build;
 import android.os.IBinder;
 import ai.picovoice.porcupine.PorcupineManager;
 import ai.picovoice.porcupine.PorcupineManagerCallback;
-import java.io.InputStream;
+import java.io.File;
 
 /** Opt-in on-device wake word service. Audio is processed locally by Porcupine. */
 public class WakeWordService extends Service {
@@ -35,7 +35,7 @@ public class WakeWordService extends Service {
         }
         startForegroundCompat();
         startWakeWord();
-        return START_STICKY;
+        return START_NOT_STICKY;
     }
 
     private void startWakeWord() {
@@ -47,10 +47,9 @@ public class WakeWordService extends Service {
             stopSelf();
             return;
         }
-        try (InputStream ignored = getAssets().open("jarvis_android.ppn")) {
-            // Validate the user-provided custom "Hey J.A.R.V.I.S." model is packaged.
-        } catch (Exception missingModel) {
-            updateNotification("Wake word model missing. Add jarvis_android.ppn to app/src/main/assets.");
+        String keywordPath = prefs.getString("wake_model_path", "");
+        if (keywordPath.trim().isEmpty() || !new File(keywordPath).isFile()) {
+            updateNotification("Custom Hey J.A.R.V.I.S. model not selected. Choose a .ppn model in the app.");
             stopSelf();
             return;
         }
@@ -70,7 +69,7 @@ public class WakeWordService extends Service {
             };
             manager = new PorcupineManager.Builder()
                 .setAccessKey(accessKey)
-                .setKeywordPaths(new String[]{"jarvis_android.ppn"})
+                .setKeywordPaths(new String[]{keywordPath})
                 .build(getApplicationContext(), callback);
             manager.start();
             updateNotification("Listening locally for Hey J.A.R.V.I.S. • Tap to stop");
