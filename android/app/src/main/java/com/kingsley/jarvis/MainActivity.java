@@ -11,6 +11,7 @@ import android.graphics.Paint;
 import android.graphics.Color;
 import android.graphics.RectF;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
@@ -47,6 +48,7 @@ public class MainActivity extends Activity {
     private SpeechRecognizer recognizer;
     private SharedPreferences prefs;
     private boolean voiceEnabled = true;
+    private CountDownTimer activeTimer;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -136,6 +138,34 @@ public class MainActivity extends Activity {
         if (message.isEmpty()) return;
         input.setText("");
         append("YOU", message);
+        LocalAssistant.Result local = LocalAssistant.respond(message);
+        if (local != null) {
+            if (local.timerMillis > 0) {
+                if (activeTimer != null) activeTimer.cancel();
+                activeTimer = new CountDownTimer(local.timerMillis, 1000) {
+                    @Override public void onTick(long remaining) {
+                        long seconds = (remaining + 999) / 1000;
+                        long hours = seconds / 3600;
+                        long minutes = (seconds % 3600) / 60;
+                        long secs = seconds % 60;
+                        status.setText(String.format(Locale.UK, "TIMER  •  %02d:%02d:%02d", hours, minutes, secs));
+                    }
+                    @Override public void onFinish() {
+                        String done = "Your countdown has finished. Right on cue; punctuality is one of my more charming qualities.";
+                        append("J.A.R.V.I.S.", done);
+                        status.setText("LOCAL CORE READY");
+                        if (tts != null) tts.speak(done, TextToSpeech.QUEUE_FLUSH, null, "jarvis-timer");
+                        activeTimer = null;
+                    }
+                }.start();
+                status.setText("TIMER  •  RUNNING");
+            } else {
+                status.setText("LOCAL CORE  •  OFFLINE READY");
+            }
+            append("J.A.R.V.I.S.", local.reply);
+            if (voiceEnabled && tts != null) tts.speak(local.reply, TextToSpeech.QUEUE_FLUSH, null, "jarvis-local");
+            return;
+        }
         status.setText("PROCESSING REQUEST...");
         network.execute(() -> {
             HttpURLConnection connection = null;
@@ -232,6 +262,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (recognizer != null) recognizer.destroy();
+        if (activeTimer != null) activeTimer.cancel();
         if (tts != null) { tts.stop(); tts.shutdown(); }
         network.shutdownNow();
         super.onDestroy();
