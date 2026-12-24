@@ -223,8 +223,10 @@ public class MainActivity extends Activity {
         commandPanel.addView(commandRow);
         Button messages = button("WHATSAPP / GMAIL MESSAGE CENTRE");
         commandPanel.addView(messages,new LinearLayout.LayoutParams(-1,dp(42)));
-        Button settings = button("BACKEND SETTINGS");
+        Button settings = button("BACKEND ADDRESS");
         commandPanel.addView(settings,new LinearLayout.LayoutParams(-1,dp(40)));
+        Button providers = button("AI & VOICE PROVIDERS");
+        commandPanel.addView(providers,new LinearLayout.LayoutParams(-1,dp(40)));
         LinearLayout.LayoutParams commandParams = new LinearLayout.LayoutParams(-1,-2);
         commandParams.bottomMargin=dp(9);
         content.addView(commandPanel,commandParams);
@@ -273,6 +275,7 @@ public class MainActivity extends Activity {
         send.setOnClickListener(v -> sendMessage(input.getText().toString()));
         mic.setOnClickListener(v -> startListening());
         settings.setOnClickListener(v -> showApiSettings());
+        providers.setOnClickListener(v -> showProviderSettings());
         wake.setOnClickListener(v -> toggleWakeService());
         phone.setOnClickListener(v -> showPhoneControlHelp());
         messages.setOnClickListener(v -> showMessages());
@@ -651,6 +654,71 @@ public class MainActivity extends Activity {
                     Toast.makeText(this, "Backend address saved", Toast.LENGTH_SHORT).show();
                 } else Toast.makeText(this, "Use the emulator's local address or a trusted HTTPS endpoint. Plain HTTP LAN access is disabled.", Toast.LENGTH_LONG).show();
             }).show();
+    }
+
+    private void showProviderSettings() {
+        TextView details = label(
+            "OPENAI AI  •  CHECKING...\\nFISH AUDIO VOICE  •  CHECKING...\\n\\n" +
+            "VOICE REFERENCE ID\\n29c31f6e158c4c8f84c14f9f3d8ba008\\n\\n" +
+            "Your private provider keys belong on your Windows backend, not inside this APK.\\n\\n" +
+            "On your PC, open the JARVIS-hybrid project folder and create or edit the private .env file in the project root. Add these entries:\\n\\n" +
+            "OPENAI_API_KEY=your_openai_key\\nFISH_API_KEY=your_fish_audio_key\\nFISH_AUDIO_REFERENCE_ID=29c31f6e158c4c8f84c14f9f3d8ba008\\n\\n" +
+            "Save .env and restart the backend. Never share these keys or commit .env to GitHub.",
+            12, Color.rgb(205, 229, 245)
+        );
+        details.setPadding(dp(12), dp(10), dp(12), dp(10));
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(details);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+            .setTitle("AI & VOICE PROVIDERS")
+            .setView(scroll)
+            .setPositiveButton("CHECK AGAIN", (d, w) -> refreshProviderStatus(details))
+            .setNegativeButton("CLOSE", null)
+            .create();
+        dialog.show();
+        refreshProviderStatus(details);
+    }
+
+    private void refreshProviderStatus(TextView target) {
+        network.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(apiBase + "/health").openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(5000);
+                connection.setReadTimeout(7000);
+                if (connection.getResponseCode() != 200) throw new Exception("Backend health check failed");
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                try (InputStream in = connection.getInputStream()) {
+                    byte[] buffer = new byte[1024]; int count;
+                    while ((count = in.read(buffer)) != -1) bytes.write(buffer, 0, count);
+                }
+                JSONObject root = new JSONObject(bytes.toString("UTF-8"));
+                JSONObject providers = root.optJSONObject("providers");
+                JSONObject openai = providers == null ? null : providers.optJSONObject("openai");
+                JSONObject fish = providers == null ? null : providers.optJSONObject("fish_audio");
+                String ai = openai != null && openai.optBoolean("configured")
+                    ? "OPENAI AI  •  CONFIGURED" : "OPENAI AI  •  KEY NOT CONFIGURED";
+                String voice = fish != null && fish.optBoolean("configured")
+                    ? "FISH AUDIO  •  CONFIGURED" : "FISH AUDIO  •  KEY NOT CONFIGURED";
+                runOnUiThread(() -> {
+                    String tail = "VOICE REFERENCE ID\\n29c31f6e158c4c8f84c14f9f3d8ba008\\n\\n" +
+                        "Your private provider keys belong on your Windows backend, not inside this APK.\\n\\n" +
+                        "On your PC, open the JARVIS-hybrid project folder and create or edit the private .env file in the project root. Add these entries:\\n\\n" +
+                        "OPENAI_API_KEY=your_openai_key\\nFISH_API_KEY=your_fish_audio_key\\nFISH_AUDIO_REFERENCE_ID=29c31f6e158c4c8f84c14f9f3d8ba008\\n\\n" +
+                        "Save .env and restart the backend. Never share these keys or commit .env to GitHub.";
+                    target.setText(ai + "\\n" + voice + "\\n\\n" + tail);
+                });
+            } catch (Exception error) {
+                runOnUiThread(() -> target.setText(
+                    "BACKEND UNREACHABLE • STATUS UNKNOWN\\n\\n" +
+                    "Check the backend address and make sure the Windows backend is running.\\n\\n" +
+                    "Provider keys must be entered in the private .env file on your PC, not in this app."
+                ));
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
     }
 
     private void startListening() {
