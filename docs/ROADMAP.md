@@ -5,19 +5,21 @@
 - [x] Add minimal backend health service and tests.
 - [x] Add CI workflow for Python 3.11 and 3.12.
 - [x] Add validated local settings and chat API boundary.
-- [ ] Confirm CI passes after every change.
+- [x] Confirm CI passes after every change.
 
 ## Phase 2 — Assistant engine
 - [x] Define provider interface and orchestration boundary.
-- [ ] Implement and test a real language-model provider adapter.
-- [ ] Add conversation persistence only after retention and deletion controls are designed.
+- [x] Implement OpenAI Responses API adapter with server-side credentials.
+- [x] Connect J.A.R.V.I.S. personality instructions to model requests.
+- [ ] Add multi-turn conversation context and persistence only after retention and deletion controls are designed.
 - [ ] Add structured tool registry and permission policy.
-- [ ] Connect J.A.R.V.I.S. personality instructions to the language-model adapter.
+- [ ] Add usage limits, timeout policy and cost controls.
 
 ## Phase 3 — Voice and experience
 - [x] Add Fish Audio TTS configuration using the user's selected voice ID.
 - [x] Add a guarded speech synthesis API route.
 - [ ] Configure and test a private Fish Audio API key locally.
+- [ ] Configure and test a private OpenAI API key locally.
 - [ ] Add streaming speech playback and interruption.
 - [ ] Add speech input (STT) and voice activity handling.
 - [ ] Build the dark cyan holographic interface and animated visualizer.
@@ -33,4 +35,4 @@
 - [ ] Allowlisted Windows actions.
 - [ ] Confirmation gates, audit events and security tests.
 
-A phase is complete only when its code, tests and documentation are present. Roadmap checkboxes must not be treated as implemented functionality.
+A phase is complete only when its code, tests and documentation are present. Roadmap checkboxes must not be treated as live external integrations: real API credentials and authenticated tests are still required.
