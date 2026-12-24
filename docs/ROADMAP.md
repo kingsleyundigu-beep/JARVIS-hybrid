@@ -3,13 +3,15 @@
 ## Phase 1 — Safe foundation
 - [x] Create clean hybrid repository and security baseline.
 - [x] Add minimal backend health service and tests.
-- [ ] Add CI and verify on GitHub Actions.
-- [ ] Confirm supported Python and Android toolchain versions.
+- [x] Add CI workflow for Python 3.11 and 3.12.
+- [x] Add validated local settings and chat API boundary.
+- [ ] Confirm CI passes on GitHub Actions.
 
 ## Phase 2 — Assistant engine
-- [ ] Conversation orchestration and provider interface.
-- [ ] Configurable model adapters with server-side secrets.
-- [ ] Structured tool registry and permission policy.
+- [x] Define provider interface and orchestration boundary.
+- [ ] Implement and test a real model-provider adapter.
+- [ ] Add conversation persistence only after retention and deletion controls are designed.
+- [ ] Add structured tool registry and permission policy.
 
 ## Phase 3 — Voice and experience
 - [ ] Speech input and output abstractions.
