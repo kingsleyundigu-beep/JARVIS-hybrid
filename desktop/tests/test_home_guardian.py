@@ -2,7 +2,7 @@ import math
 import struct
 import unittest
 
-from home_guardian import LoudSoundDetector
+from desktop.home_guardian import LoudSoundDetector
 
 
 def pcm(level: int, count: int = 1600) -> bytes:
