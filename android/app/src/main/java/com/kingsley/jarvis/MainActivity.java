@@ -287,9 +287,13 @@ public class MainActivity extends Activity {
     private Button button(String label) {
         Button b = new Button(this);
         b.setText(label);
-        b.setTextColor(Color.rgb(111, 225, 255));
-        b.setTextSize(12);
+        b.setTextColor(Color.rgb(125, 226, 255));
+        b.setTextSize(10);
         b.setAllCaps(false);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setBackground(panelBackground(Color.rgb(25, 107, 153)));
+        b.setMinHeight(dp(38));
+        b.setPadding(dp(6), 0, dp(6), 0);
         return b;
     }
 
@@ -702,34 +706,86 @@ public class MainActivity extends Activity {
 
     private class OrbView extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private long started = System.currentTimeMillis();
+        private final long started = System.currentTimeMillis();
         OrbView(Activity context) { super(context); setLayerType(View.LAYER_TYPE_SOFTWARE, null); }
+
         @Override protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
-            float cx = getWidth()/2f, cy = getHeight()/2f;
-            float pulse = (float)(Math.sin((System.currentTimeMillis()-started)/650.0)*.5+.5);
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(dp(1.3f));
-            paint.setColor(Color.argb(90, 34, 170, 255));
-            canvas.drawCircle(cx, cy, dp(75)+pulse*dp(5), paint);
+            float cx=getWidth()/2f, cy=getHeight()/2f;
+            float pulse=(float)(Math.sin((System.currentTimeMillis()-started)/620.0)*.5+.5);
+            float scale=Math.min(getWidth()/dp(300f),getHeight()/dp(210f));
             canvas.save();
-            canvas.rotate((System.currentTimeMillis()-started)/45f, cx, cy);
-            RectF ring = new RectF(cx-dp(94), cy-dp(35), cx+dp(94), cy+dp(35));
-            paint.setColor(Color.argb(170, 36, 190, 255));
-            paint.setStrokeWidth(dp(2));
-            canvas.drawOval(ring, paint);
+            canvas.translate(cx,cy);
+            canvas.scale(scale,scale);
+
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(1.4f);
+            paint.setColor(Color.argb(75,35,170,255));
+            canvas.drawCircle(0,0,91+pulse*5,paint);
+            paint.setStrokeWidth(2f);
+            paint.setColor(Color.argb(170,30,186,255));
+            canvas.drawCircle(0,0,79,paint);
+            paint.setColor(Color.argb(125,35,130,220));
+            canvas.drawCircle(0,0,67,paint);
+            canvas.save();
+            canvas.rotate((System.currentTimeMillis()-started)/55f);
+            paint.setColor(Color.rgb(74,214,255));
+            paint.setStrokeWidth(3);
+            canvas.drawArc(new RectF(-88,-88,88,88),205,72,false,paint);
+            paint.setColor(Color.rgb(255,72,86));
+            canvas.drawArc(new RectF(-88,-88,88,88),25,42,false,paint);
             canvas.restore();
+
+            // Original J.A.R.V.I.S. synthetic visor: not a copy of a film character.
             paint.setStyle(Paint.Style.FILL);
-            paint.setShadowLayer(dp(24), 0, 0, Color.rgb(0, 130, 255));
-            paint.setColor(Color.rgb(15, 100, 180));
-            canvas.drawCircle(cx, cy, dp(48)+pulse*dp(3), paint);
+            paint.setShadowLayer(20,0,0,Color.rgb(0,130,255));
+            paint.setColor(Color.rgb(9,37,66));
+            Path helmet=new Path();
+            helmet.moveTo(0,-67); helmet.lineTo(43,-49); helmet.lineTo(54,-8);
+            helmet.lineTo(42,45); helmet.lineTo(0,66); helmet.lineTo(-42,45);
+            helmet.lineTo(-54,-8); helmet.lineTo(-43,-49); helmet.close();
+            canvas.drawPath(helmet,paint);
             paint.clearShadowLayer();
-            paint.setColor(Color.rgb(5, 23, 52));
-            canvas.drawCircle(cx, cy, dp(38), paint);
-            paint.setColor(Color.rgb(70, 206, 255));
-            canvas.drawCircle(cx, cy, dp(13)+pulse*dp(4), paint);
-            paint.setColor(Color.argb(190, 150, 235, 255));
-            canvas.drawCircle(cx-dp(11), cy-dp(15), dp(5), paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(2);
+            paint.setColor(Color.rgb(76,190,235));
+            canvas.drawPath(helmet,paint);
+
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.rgb(18,67,105));
+            Path forehead=new Path();
+            forehead.moveTo(0,-57); forehead.lineTo(31,-42); forehead.lineTo(23,-17);
+            forehead.lineTo(0,-9); forehead.lineTo(-23,-17); forehead.lineTo(-31,-42);
+            forehead.close();
+            canvas.drawPath(forehead,paint);
+
+            paint.setColor(Color.rgb(4,18,37));
+            Path mask=new Path();
+            mask.moveTo(-39,-10); mask.lineTo(-14,-5); mask.lineTo(-5,8);
+            mask.lineTo(5,8); mask.lineTo(14,-5); mask.lineTo(39,-10);
+            mask.lineTo(29,31); mask.lineTo(0,52); mask.lineTo(-29,31);
+            mask.close();
+            canvas.drawPath(mask,paint);
+
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(4);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setShadowLayer(10,0,0,Color.rgb(0,180,255));
+            paint.setColor(Color.rgb(73,224,255));
+            Path eyes=new Path();
+            eyes.moveTo(-34,-14); eyes.lineTo(-13,-8); eyes.lineTo(-5,-1);
+            eyes.moveTo(34,-14); eyes.lineTo(13,-8); eyes.lineTo(5,-1);
+            canvas.drawPath(eyes,paint);
+            paint.clearShadowLayer();
+            paint.setStrokeWidth(1.5f);
+            paint.setColor(Color.rgb(47,134,190));
+            canvas.drawLine(-17,25,17,25,paint);
+            canvas.drawLine(-10,34,10,34,paint);
+
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.argb(180,68,205,255));
+            canvas.drawCircle(0,0,3+pulse*2,paint);
+            canvas.restore();
             postInvalidateDelayed(40);
         }
     }
