@@ -4,12 +4,15 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Settings:
-    """Small, dependency-free settings object for the local API."""
+    """Local settings; secret values are read only from process environment."""
 
     app_name: str = "J.A.R.V.I.S. Hybrid API"
     environment: str = "development"
     host: str = "127.0.0.1"
     port: int = 8000
+    fish_audio_api_key: str = ""
+    fish_audio_reference_id: str = "29c31f6e158c4c8f84c14f9f3d8ba008"
+    fish_audio_model: str = "s3-pro"
 
     @classmethod
     def from_environment(cls) -> "Settings":
@@ -31,6 +34,12 @@ class Settings:
             environment=os.getenv("JARVIS_ENV", "development"),
             host=host,
             port=port,
+            fish_audio_api_key=os.getenv("FISH_AUDIO_API_KEY", ""),
+            fish_audio_reference_id=os.getenv(
+                "FISH_AUDIO_REFERENCE_ID",
+                "29c31f6e158c4c8f84c14f9f3d8ba008",
+            ),
+            fish_audio_model=os.getenv("FISH_AUDIO_MODEL", "s3-pro"),
         )
 
 
