@@ -69,6 +69,27 @@ This is notification-preview access, not full mailbox/history access. Gmail API 
 
 Automatic answering with a live AI voice and transfer to the user is not implemented in this Android build. Android's public call-screening role can screen/identify calls but does not provide a normal third-party app with unrestricted cellular-call audio for an AI conversation. A real receptionist needs a supported telephony route (for example, a SIP/VoIP provider and a server-side call bridge), transparent AI disclosure, consent/recording controls where required, and a tested transfer-to-user path. Until that integration exists, J.A.R.V.I.S. will not claim to answer or transfer cellular calls.
 
+## AI and Fish Audio provider setup
+
+Open **AI & VOICE PROVIDERS** in the Android dashboard to see whether the
+Windows backend reports OpenAI and Fish Audio as configured. The panel also
+shows the configured voice reference ID. It does not collect or store API
+secrets on Android.
+
+Enter the keys on the Windows PC in the private `.env` file at the root of
+the cloned `JARVIS-hybrid` repository (the same folder that contains
+`backend`, `android`, and `desktop`):
+
+```dotenv
+OPENAI_API_KEY=your_openai_key
+FISH_API_KEY=your_fish_audio_key
+FISH_AUDIO_REFERENCE_ID=29c31f6e158c4c8f84c14f9f3d8ba008
+```
+
+Save the file and restart the backend. Never paste API keys into chat, commit
+the `.env` file, or package provider keys into the APK. The Android provider
+panel reads only the backend's non-secret configured/not-configured status.
+
 ## Voice notes
 The app uses Android speech recognition for input. Local offline replies use Android system TTS; successful online AI replies request Fish Audio MP3 audio from the backend and fall back to system TTS if Fish Audio is unavailable. The backend must have a valid private `FISH_API_KEY` in its local `.env`. Never put provider API keys in the Android app.
 
