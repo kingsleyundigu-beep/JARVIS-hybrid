@@ -14,6 +14,8 @@ A lightweight native Android starter app for the J.A.R.V.I.S. hybrid assistant.
 - Optional Porcupine foreground wake-word service designed to keep listening while the screen is off, with a persistent notification and a Stop control.
 - A custom “Hey J.A.R.V.I.S.” .ppn wake-word model and private Picovoice AccessKey are imported/configured on-device; neither is committed to Git.
 - Allow-listed phone commands: launch selected apps, adjust media volume, adjust this app's brightness, open Wi-Fi/Bluetooth settings, send media play/pause, open the dialler, and prepare an SMS draft.
+- Opt-in WhatsApp/Gmail notification reader: keeps up to 25 recent notification previews on-device, lists them in the message centre, and can read a selected preview aloud.
+- Editable reply draft starter with copy-to-clipboard and app launch; the user must paste, review and send inside WhatsApp/Gmail.
 
 ## Build
 Open this directory in Android Studio, or use Gradle 8.9 with JDK 17:
@@ -51,7 +53,21 @@ The service is designed to continue while the screen is off, but Android battery
 - `Call +2547XXXXXXXX` (opens the dialler; the user places the call)
 - `Text +2547XXXXXXXX saying Hello` (opens an SMS draft; the user presses Send)
 
-The app deliberately does not silently send messages, place calls, change protected system settings, read private notifications, or run arbitrary shell commands. More controls can be added only through Android-supported permissions and clear user confirmation.
+The app does not silently send messages or place calls, change protected system settings, browse full WhatsApp/Gmail history, or run arbitrary shell commands. Notification access is optional and exposes only content present in incoming notifications; Android displays a sensitive-permission warning. The app keeps up to 25 recent previews in private app storage and provides a Clear history control. Users can disable access at any time in Android settings.
+
+## WhatsApp and Gmail message centre
+
+1. Install the latest debug APK and open MESSAGES.
+2. Choose Open settings, then enable J.A.R.V.I.S. under Android's Notification access screen. Android may show a prominent warning because this permission can expose notification content.
+3. Ensure WhatsApp and Gmail notification previews are enabled in their own app settings. If notification previews are hidden, muted, or suppressed, J.A.R.V.I.S. cannot read their contents.
+4. Return to J.A.R.V.I.S. and open MESSAGES to review up to 25 recent previews. Select one to read it aloud, open its app, or create a reply draft.
+5. The current draft helper creates a short editable offline starter, copies it to the clipboard and opens the source app. It does not identify or reopen the exact chat/email thread and does not send anything. Paste into the correct conversation, review, and press Send yourself.
+
+This is notification-preview access, not full mailbox/history access. Gmail API OAuth and a direct WhatsApp-supported reply integration are not implemented. Message previews are private local data; clear them from the message centre or revoke Notification access in Android settings.
+
+## AI call receptionist status
+
+Automatic answering with a live AI voice and transfer to the user is not implemented in this Android build. Android's public call-screening role can screen/identify calls but does not provide a normal third-party app with unrestricted cellular-call audio for an AI conversation. A real receptionist needs a supported telephony route (for example, a SIP/VoIP provider and a server-side call bridge), transparent AI disclosure, consent/recording controls where required, and a tested transfer-to-user path. Until that integration exists, J.A.R.V.I.S. will not claim to answer or transfer cellular calls.
 
 ## Voice notes
 The app uses Android speech recognition for input. Local offline replies use Android system TTS; successful online AI replies request Fish Audio MP3 audio from the backend and fall back to system TTS if Fish Audio is unavailable. The backend must have a valid private `FISH_API_KEY` in its local `.env`. Never put provider API keys in the Android app.
