@@ -267,16 +267,20 @@ public class MainActivity extends Activity {
         field.setText(apiBase);
         new AlertDialog.Builder(this)
             .setTitle("Backend address")
-            .setMessage("For a physical phone, enter your computer's LAN address, e.g. http://192.168.1.x:8000/api. Keep the backend on a trusted private network.")
+            .setMessage("Use the Android emulator address or a trusted HTTPS endpoint. Plain HTTP phone-to-PC LAN pairing is disabled until encrypted pairing is implemented.")
             .setView(field)
             .setNegativeButton("Cancel", null)
             .setPositiveButton("Save", (dialog, which) -> {
                 String value = field.getText().toString().trim().replaceAll("/+$", "");
-                if (value.startsWith("http://") || value.startsWith("https://")) {
+                boolean safeLocalHttp = value.startsWith("http://10.0.2.2:")
+                    || value.startsWith("http://127.0.0.1:")
+                    || value.startsWith("http://localhost:");
+                boolean secureHttps = value.startsWith("https://");
+                if (safeLocalHttp || secureHttps) {
                     apiBase = value;
                     prefs.edit().putString("api_base", apiBase).apply();
                     Toast.makeText(this, "Backend address saved", Toast.LENGTH_SHORT).show();
-                } else Toast.makeText(this, "Enter a valid HTTP(S) URL", Toast.LENGTH_LONG).show();
+                } else Toast.makeText(this, "Use the emulator's local address or a trusted HTTPS endpoint. Plain HTTP LAN access is disabled.", Toast.LENGTH_LONG).show();
             }).show();
     }
 
