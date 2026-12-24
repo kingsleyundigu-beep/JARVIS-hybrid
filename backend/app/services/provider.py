@@ -10,9 +10,12 @@ class ProviderNotConfiguredError(RuntimeError):
     """Raised when no model provider has been configured."""
 
 
+class ModelProviderError(RuntimeError):
+    """Raised when a configured model provider cannot complete a request."""
+
+
 class UnconfiguredProvider:
     async def generate_reply(self, message: str) -> str:
         raise ProviderNotConfiguredError(
-            "No AI model provider is configured. Add a supported provider "
-            "adapter and credentials locally before enabling chat responses."
+            "No AI model provider is configured. Add OPENAI_API_KEY to your local .env file."
         )
