@@ -28,10 +28,11 @@ class AssistantService:
             response_status = "completed"
         except (ProviderNotConfiguredError, ModelProviderError):
             reply = (
-                "My local systems are still available, but the AI service is "
-                "currently offline or not configured. I can handle basic "
-                "commands such as time, date and arithmetic. Please try the "
-                "complex request again when a provider is available."
+                "My local systems remain at your service, but the cloud AI is "
+                "currently offline or not configured. I can still handle "
+                "basic commands, time, date and arithmetic. For the more "
+                "ambitious questions, we shall need the cloud. Even I cannot "
+                "interrogate the universe from a toaster."
             )
             response_status = "local_fallback"
 
