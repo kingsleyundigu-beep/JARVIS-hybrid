@@ -380,7 +380,7 @@ public class MainActivity extends Activity {
                 .setMessage("To read incoming WhatsApp and Gmail notification previews, enable J.A.R.V.I.S. under Android Notification access. Android will show a warning because this permission can expose notification content. Only enable it if you trust this app. J.A.R.V.I.S. stores up to 25 recent previews locally on this phone.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Open settings", (d, w) -> {
-                    try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }
+                    try { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); }
                     catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
                 }).show();
             return;
