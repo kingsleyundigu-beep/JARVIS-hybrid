@@ -10,7 +10,9 @@
 ## Phase 2 — Assistant engine (local-first)
 - [x] Handle greetings, help, time, date and safe arithmetic locally without an AI provider.
 - [x] Return an honest offline fallback for cloud-only questions when the provider is unavailable.
-- [ ] Expand the local intent registry with reminders, timers and device status.
+- [x] Add a process-local countdown timer API with create, poll, completion and cancellation.
+- [ ] Add natural-language timer intents to chat and a user-facing timer interface.
+- [ ] Expand the local intent registry with reminders and device status.
 - [ ] Add local storage with user-controlled retention and deletion.
 - [x] Define provider interface and orchestration boundary.
 - [x] Implement OpenAI Responses API adapter with server-side credentials.
@@ -40,4 +42,4 @@
 - [ ] Allowlisted Windows actions.
 - [ ] Confirmation gates, audit events and security tests.
 
-A phase is complete only when its code, tests and documentation are present. Roadmap checkboxes must not be treated as live external integrations: real API credentials and authenticated tests are still required.
+A phase is complete only when its code, tests and documentation are present. The current timer registry is volatile: timers are lost when the API process restarts, and clients must poll the timer endpoint for completion. It does not yet send desktop or phone notifications. Keep the API bound to 127.0.0.1 until authenticated pairing, TLS, rate limiting and threat-model review are complete. Roadmap checkboxes must not be treated as live external integrations: real API credentials and authenticated tests are still required.
