@@ -49,7 +49,7 @@ def handle_local_command(message: str, now: datetime | None = None) -> str | Non
     text = message.strip().lower()
     current = now or datetime.now().astimezone()
 
-    if re.fullmatch(r"(hi|hello|hey)( jarvis)?[!. ]*", text):
+    if re.fullmatch(r"(hi|hello|hey)[, ]*(jarvis)?[!. ]*", text):
         return "Hello. J.A.R.V.I.S. local systems are online. What can I do for you?"
     if text in {"help", "what can you do", "what can you do offline"}:
         return (
