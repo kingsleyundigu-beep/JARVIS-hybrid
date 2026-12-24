@@ -136,6 +136,9 @@ class JarvisDesktop:
         tk.Button(guardian_bar, text="START HOME GUARDIAN", command=self.start_home_guardian,
                   bg="#123d56", fg=TEXT, activebackground=CYAN, relief="flat",
                   padx=12, pady=8).pack(side="left")
+        tk.Button(guardian_bar, text="STOP", command=self.stop_home_guardian,
+                  bg=PANEL, fg="#ff9b9b", activebackground="#4a2028", relief="flat",
+                  padx=12, pady=8).pack(side="left", padx=(6, 0))
         self.guardian_auto_button = tk.Button(
             guardian_bar, text=self.guardian_autostart_label(), command=self.toggle_guardian_autostart,
             bg=PANEL, fg=CYAN, activebackground="#173750", relief="flat", padx=12, pady=8
