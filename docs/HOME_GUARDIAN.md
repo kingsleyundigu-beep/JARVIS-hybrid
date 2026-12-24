@@ -37,7 +37,7 @@ indicator. Use **STOP HOME GUARDIAN** to stop microphone access.
 - Phone notifications or outbound telephone calls.
 - Remote monitoring from outside the home.
 - Fire, smoke, water-leak, intrusion, or power sensors.
-- Automatic Windows sign-in startup.
+- Automatic Windows sign-in startup is optional and off by default; the app opens visibly and starts monitoring only after the user has enabled it.
 
 These require consent-aware speech processing, reliable sensors, and secure
 authenticated phone-to-PC pairing. They must not be simulated by treating a
