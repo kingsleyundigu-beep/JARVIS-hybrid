@@ -132,8 +132,10 @@ public class MainActivity extends Activity {
         controls.setOrientation(LinearLayout.HORIZONTAL);
         Button wake = button("WAKE WORD");
         Button phone = button("PHONE CONTROL");
+        Button messages = button("MESSAGES");
         controls.addView(wake, new LinearLayout.LayoutParams(0, dp(46), 1));
         controls.addView(phone, new LinearLayout.LayoutParams(0, dp(46), 1));
+        controls.addView(messages, new LinearLayout.LayoutParams(0, dp(46), 1));
         root.addView(controls);
         setContentView(root);
 
