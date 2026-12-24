@@ -26,7 +26,11 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;\nimport android.provider.Settings;\nimport android.content.ClipData;\nimport android.content.ClipboardManager;\nimport org.json.JSONArray;
+import android.widget.Toast;
+import android.provider.Settings;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import org.json.JSONArray;
 
 import org.json.JSONObject;
 
