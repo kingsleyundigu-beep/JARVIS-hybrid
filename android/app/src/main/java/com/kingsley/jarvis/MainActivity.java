@@ -11,6 +11,7 @@ import android.graphics.Paint;
 import android.graphics.Color;
 import android.graphics.RectF;
 import android.os.Bundle;
+import android.os.Build;
 import android.media.MediaPlayer;
 import android.os.CountDownTimer;
 import android.speech.RecognizerIntent;
@@ -43,6 +44,7 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private static final int MIC_PERMISSION = 41;
+    private static final int WAKE_PERMISSION = 42;
     private final ExecutorService network = Executors.newSingleThreadExecutor();
     private TextView status, transcript;
     private EditText input;
@@ -121,6 +123,8 @@ public class MainActivity extends Activity {
         send.setOnClickListener(v -> sendMessage(input.getText().toString()));
         mic.setOnClickListener(v -> startListening());
         settings.setOnClickListener(v -> showApiSettings());
+        wake.setOnClickListener(v -> toggleWakeService());
+        phone.setOnClickListener(v -> showPhoneControlHelp());
     }
 
     private Button button(String label) {
@@ -141,6 +145,13 @@ public class MainActivity extends Activity {
         if (message.isEmpty()) return;
         input.setText("");
         append("YOU", message);
+        String phoneReply = PhoneActions.handle(this, message);
+        if (phoneReply != null) {
+            append("J.A.R.V.I.S.", phoneReply);
+            status.setText("PHONE ACTION  •  USER CONTROLLED");
+            if (tts != null) tts.speak(phoneReply, TextToSpeech.QUEUE_FLUSH, null, "jarvis-phone-action");
+            return;
+        }
         LocalAssistant.Result local = LocalAssistant.respond(message);
         if (local != null) {
             if (local.timerMillis > 0) {
@@ -261,6 +272,80 @@ public class MainActivity extends Activity {
         });
     }
 
+
+    private void toggleWakeService() {
+        if (prefs.getBoolean("wake_enabled", false)) {
+            startService(new Intent(this, WakeWordService.class).setAction(WakeWordService.ACTION_STOP));
+            prefs.edit().putBoolean("wake_enabled", false).apply();
+            status.setText("WAKE WORD  •  OFF");
+            Toast.makeText(this, "Wake-word listener stopped.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String key = prefs.getString("picovoice_access_key", "");
+        if (key.trim().isEmpty()) {
+            EditText field = new EditText(this);
+            field.setSingleLine(true);
+            field.setHint("Picovoice AccessKey");
+            new AlertDialog.Builder(this)
+                .setTitle("Configure voice awakener")
+                .setMessage("Create a private Picovoice AccessKey and a custom English wake-word model for “Hey J.A.R.V.I.S.”. Your key stays on this phone; do not send it in chat.")
+                .setView(field)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save and continue", (dialog, which) -> {
+                    String value = field.getText().toString().trim();
+                    if (value.isEmpty()) {
+                        Toast.makeText(this, "An AccessKey is required.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    prefs.edit().putString("picovoice_access_key", value).apply();
+                    requestWakePermissions();
+                }).show();
+        } else {
+            requestWakePermissions();
+        }
+    }
+
+    private void requestWakePermissions() {
+        java.util.ArrayList<String> needed = new java.util.ArrayList<>();
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+            needed.add(Manifest.permission.RECORD_AUDIO);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            needed.add(Manifest.permission.POST_NOTIFICATIONS);
+        if (!needed.isEmpty()) {
+            requestPermissions(needed.toArray(new String[0]), WAKE_PERMISSION);
+            return;
+        }
+        startWakeServiceNow();
+    }
+
+    private void startWakeServiceNow() {
+        Intent service = new Intent(this, WakeWordService.class).setAction(WakeWordService.ACTION_START);
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(service);
+        else startService(service);
+        prefs.edit().putBoolean("wake_enabled", true).apply();
+        status.setText("WAKE WORD  •  STARTING");
+    }
+
+    private void showPhoneControlHelp() {
+        new AlertDialog.Builder(this)
+            .setTitle("J.A.R.V.I.S. phone controls")
+            .setMessage("Try these commands:\\n\\n• Open WhatsApp / Chrome / YouTube / Maps / Gmail / Camera / Settings / Phone\\n• Volume up / volume down / mute / unmute\\n• Brightness up / brightness down (this app)\\n• Open Wi-Fi settings / open Bluetooth settings\\n• Play music / pause music\\n• Call +254… (opens dialler; you place the call)\\n• Text +254… saying Hello (opens a draft; you press Send)\\n\\nAndroid keeps sensitive actions under your control. Wi-Fi and Bluetooth changes are made in system settings.")
+            .setPositiveButton("Understood", null)
+            .show();
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && intent.getBooleanExtra("jarvis_wake_detected", false)) {
+            startService(new Intent(this, WakeWordService.class).setAction(WakeWordService.ACTION_STOP));
+            prefs.edit().putBoolean("wake_enabled", false).apply();
+            status.setText("WAKE PHRASE DETECTED  •  LISTENING");
+            input.postDelayed(this::startListening, 350);
+            intent.removeExtra("jarvis_wake_detected");
+        }
+    }
+
     private void showApiSettings() {
         EditText field = new EditText(this);
         field.setSingleLine(true);
@@ -319,6 +404,12 @@ public class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
         if (requestCode == MIC_PERMISSION && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startListening();
+        if (requestCode == WAKE_PERMISSION) {
+            boolean audioGranted = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+            boolean notificationGranted = Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            if (audioGranted && notificationGranted) startWakeServiceNow();
+            else Toast.makeText(this, "Microphone and notification permissions are required for visible wake-word listening.", Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override protected void onDestroy() {
