@@ -11,6 +11,7 @@ import android.graphics.Paint;
 import android.graphics.Color;
 import android.graphics.RectF;
 import android.os.Bundle;
+import android.media.MediaPlayer;
 import android.os.CountDownTimer;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -30,6 +31,8 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -190,7 +193,7 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     append("J.A.R.V.I.S.", reply);
                     status.setText("ONLINE  •  " + result.optString("status", "READY").toUpperCase(Locale.UK));
-                    if (voiceEnabled && tts != null) tts.speak(reply, TextToSpeech.QUEUE_FLUSH, null, "jarvis-reply");
+                    if (voiceEnabled) speakFishAudio(reply);
                 });
             } catch (Exception error) {
                 String offline = "The backend is unreachable. Local interface remains operational; please check the API address and ensure the computer is running. Even I cannot reach through a disconnected cable.";
@@ -198,6 +201,59 @@ public class MainActivity extends Activity {
                     append("J.A.R.V.I.S. / OFFLINE", offline);
                     status.setText("OFFLINE  •  CHECK API CONNECTION");
                     if (tts != null) tts.speak(offline, TextToSpeech.QUEUE_FLUSH, null, "jarvis-offline");
+                });
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
+    }
+
+
+    private void speakFishAudio(String text) {
+        network.execute(() -> {
+            HttpURLConnection connection = null;
+            File audioFile = new File(getCacheDir(), "jarvis-reply.mp3");
+            try {
+                URL url = new URL(apiBase + "/voice/speech");
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("POST");
+                connection.setConnectTimeout(8000);
+                connection.setReadTimeout(45000);
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type", "application/json");
+                byte[] body = new JSONObject().put("text", text).toString().getBytes("UTF-8");
+                try (OutputStream out = connection.getOutputStream()) { out.write(body); }
+                if (connection.getResponseCode() != 200) throw new Exception("Fish Audio unavailable");
+                try (InputStream in = connection.getInputStream(); FileOutputStream out = new FileOutputStream(audioFile)) {
+                    byte[] buffer = new byte[4096]; int count;
+                    while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                }
+                runOnUiThread(() -> {
+                    MediaPlayer player = new MediaPlayer();
+                    try {
+                        player.setDataSource(audioFile.getAbsolutePath());
+                        player.setOnPreparedListener(mp -> mp.start());
+                        player.setOnCompletionListener(mp -> {
+                            mp.release();
+                            audioFile.delete();
+                        });
+                        player.setOnErrorListener((mp, what, extra) -> {
+                            mp.release();
+                            audioFile.delete();
+                            if (tts != null) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jarvis-fallback");
+                            return true;
+                        });
+                        player.prepareAsync();
+                    } catch (Exception playbackError) {
+                        player.release();
+                        audioFile.delete();
+                        if (tts != null) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jarvis-fallback");
+                    }
+                });
+            } catch (Exception unavailable) {
+                audioFile.delete();
+                runOnUiThread(() -> {
+                    if (tts != null) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jarvis-system-voice");
                 });
             } finally {
                 if (connection != null) connection.disconnect();
