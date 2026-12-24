@@ -53,7 +53,7 @@ def handle_local_command(message: str, now: datetime | None = None) -> str | Non
     if text in {"help", "what can you do", "what can you do offline"}:
         return (
             "At your service. Even without the internet, I can tell the time and date, "
-            "handle basic arithmetic and manage simple local commands. "
+            "handle basic arithmetic and set countdown timers. "
             "For complex research I shall need the cloud. I am capable, not clairvoyant."
         )
     if text in {"time", "what time is it", "tell me the time"}:
