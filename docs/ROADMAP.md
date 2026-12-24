@@ -7,7 +7,11 @@
 - [x] Add validated local settings and chat API boundary.
 - [x] Confirm CI passes after every change.
 
-## Phase 2 — Assistant engine
+## Phase 2 — Assistant engine (local-first)
+- [x] Handle greetings, help, time, date and safe arithmetic locally without an AI provider.
+- [x] Return an honest offline fallback for cloud-only questions when the provider is unavailable.
+- [ ] Expand the local intent registry with reminders, timers and device status.
+- [ ] Add local storage with user-controlled retention and deletion.
 - [x] Define provider interface and orchestration boundary.
 - [x] Implement OpenAI Responses API adapter with server-side credentials.
 - [x] Connect J.A.R.V.I.S. personality instructions to model requests.
@@ -22,6 +26,7 @@
 - [ ] Configure and test a private OpenAI API key locally.
 - [ ] Add streaming speech playback and interruption.
 - [ ] Add speech input (STT) and voice activity handling.
+- [ ] Add offline speech recognition and system TTS fallback; Fish Audio remains an enhancement.
 - [ ] Build the dark cyan holographic interface and animated visualizer.
 - [ ] Test responsiveness and memory use on entry-level Android hardware.
 
