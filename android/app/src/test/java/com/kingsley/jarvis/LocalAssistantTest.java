@@ -22,6 +22,17 @@ public class LocalAssistantTest {
         assertEquals(300000L, result.timerMillis);
     }
 
+    @Test public void startsCountdownUsingNaturalPhrasing() {
+        LocalAssistant.Result result = LocalAssistant.respond("start a countdown for 2 minutes");
+        assertNotNull(result);
+        assertEquals(120000L, result.timerMillis);
+    }
+
+    @Test public void doesNotMisclassifyGeneralQuestionsAsTimeOrDate() {
+        assertNull(LocalAssistant.respond("what should I study today?"));
+        assertNull(LocalAssistant.respond("what time should I leave?"));
+    }
+
     @Test public void rejectsCountdownLongerThanOneDay() {
         LocalAssistant.Result result = LocalAssistant.respond("set a timer for 25 hours");
         assertNotNull(result);
