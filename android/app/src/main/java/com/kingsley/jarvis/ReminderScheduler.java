@@ -72,6 +72,14 @@ final class ReminderScheduler {
         return deleted > 0;
     }
 
+    static int cancelCountdowns(Context context) {
+        int count = 0;
+        for (Reminder reminder : list(context)) {
+            if ("Your countdown has finished.".equals(reminder.title) && cancel(context, reminder.id)) count++;
+        }
+        return count;
+    }
+
     static void rescheduleAll(Context context) {
         for (Reminder reminder : list(context)) {
             if (reminder.triggerAt <= System.currentTimeMillis()) {
