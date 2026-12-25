@@ -62,12 +62,14 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private SpeechRecognizer recognizer;
     private SharedPreferences prefs;
+    private JarvisIntelligence intelligence;
     private boolean voiceEnabled = true;
     private CountDownTimer activeTimer;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("jarvis", MODE_PRIVATE);
+        intelligence = new JarvisIntelligence(this);
         apiBase = prefs.getString("api_base", "http://10.0.2.2:8000/api");
         tts = new TextToSpeech(this, result -> {
             if (result == TextToSpeech.SUCCESS) tts.setLanguage(Locale.UK);
@@ -227,6 +229,8 @@ public class MainActivity extends Activity {
         commandPanel.addView(settings,new LinearLayout.LayoutParams(-1,dp(40)));
         Button providers = button("AI & VOICE PROVIDERS");
         commandPanel.addView(providers,new LinearLayout.LayoutParams(-1,dp(40)));
+        Button memoryButton = button("LOCAL MEMORY & KNOWLEDGE");
+        commandPanel.addView(memoryButton,new LinearLayout.LayoutParams(-1,dp(40)));
         LinearLayout.LayoutParams commandParams = new LinearLayout.LayoutParams(-1,-2);
         commandParams.bottomMargin=dp(9);
         content.addView(commandPanel,commandParams);
@@ -276,6 +280,7 @@ public class MainActivity extends Activity {
         mic.setOnClickListener(v -> startListening());
         settings.setOnClickListener(v -> showApiSettings());
         providers.setOnClickListener(v -> showProviderSettings());
+        memoryButton.setOnClickListener(v -> showMemoryOverview());
         wake.setOnClickListener(v -> toggleWakeService());
         phone.setOnClickListener(v -> showPhoneControlHelp());
         messages.setOnClickListener(v -> showMessages());
@@ -316,6 +321,11 @@ public class MainActivity extends Activity {
             if (tts != null) tts.speak(phoneReply, TextToSpeech.QUEUE_FLUSH, null, "jarvis-phone-action");
             return;
         }
+        JarvisIntelligence.Result understood = intelligence.understand(message);
+        if (understood != null) {
+            intelligenceResult(understood.reply, understood.intent);
+            return;
+        }
         LocalAssistant.Result local = LocalAssistant.respond(message);
         if (local != null) {
             if (local.timerMillis > 0) {
@@ -344,7 +354,12 @@ public class MainActivity extends Activity {
             if (voiceEnabled && tts != null) tts.speak(local.reply, TextToSpeech.QUEUE_FLUSH, null, "jarvis-local");
             return;
         }
-        status.setText("PROCESSING REQUEST...");
+        if (!prefs.getBoolean("online_fallback", false)) {
+            String offline = "I have not recognised that request yet. My independent core is available offline for memory, planning, calculations, timers and supported phone actions. You can teach me useful facts with 'Remember that...'. Optional online assistance is currently switched off.";
+            intelligenceResult(offline, "unrecognised");
+            return;
+        }
+        status.setText("ONLINE ASSIST  •  OPTIONAL");
         network.execute(() -> {
             HttpURLConnection connection = null;
             try {
@@ -383,6 +398,39 @@ public class MainActivity extends Activity {
         });
     }
 
+
+    private void intelligenceResult(String reply, String intent) {
+        append("J.A.R.V.I.S.", reply);
+        status.setText("LOCAL INTELLIGENCE  •  " + intent.replace("_", " ").toUpperCase(Locale.UK));
+        if (voiceEnabled && tts != null) tts.speak(reply, TextToSpeech.QUEUE_FLUSH, null, "jarvis-local-intelligence");
+    }
+
+    private void showMemoryOverview() {
+        JarvisMemory memory = new JarvisMemory(this);
+        java.util.List<String> facts = memory.listFacts(30);
+        memory.close();
+        if (facts.isEmpty()) {
+            new AlertDialog.Builder(this).setTitle("LOCAL MEMORY")
+                .setMessage("No saved facts yet. Try: Remember that my favourite colour is blue.\n\nMemories are stored in this app's private database on this phone; they are not uploaded to an AI provider.")
+                .setPositiveButton("Understood", null).show();
+            return;
+        }
+        StringBuilder body = new StringBuilder("Stored only on this phone:\n\n");
+        for (String fact : facts) body.append("• ").append(fact).append("\n");
+        new AlertDialog.Builder(this).setTitle("LOCAL MEMORY")
+            .setMessage(body.toString())
+            .setNeutralButton("Clear all", (d, w) -> new AlertDialog.Builder(this)
+                .setTitle("Clear local memory?")
+                .setMessage("This permanently deletes saved facts from this device. It does not clear message previews or other app data.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Delete memories", (confirm, which) -> {
+                    JarvisMemory clear = new JarvisMemory(this);
+                    clear.getWritableDatabase().delete("facts", null, null);
+                    clear.close();
+                    Toast.makeText(this, "Local memories cleared.", Toast.LENGTH_SHORT).show();
+                }).show())
+            .setPositiveButton("Close", null).show();
+    }
 
     private void speakFishAudio(String text) {
         network.execute(() -> {
@@ -673,6 +721,11 @@ public class MainActivity extends Activity {
             .setTitle("AI & VOICE PROVIDERS")
             .setView(scroll)
             .setPositiveButton("CHECK AGAIN", (d, w) -> refreshProviderStatus(details))
+            .setNeutralButton(prefs.getBoolean("online_fallback", false) ? "ONLINE FALLBACK: ON" : "ONLINE FALLBACK: OFF", (d, w) -> {
+                boolean enabled = !prefs.getBoolean("online_fallback", false);
+                prefs.edit().putBoolean("online_fallback", enabled).apply();
+                Toast.makeText(this, enabled ? "Optional online fallback enabled. Local intelligence remains first." : "Online fallback disabled. J.A.R.V.I.S. will answer locally.", Toast.LENGTH_LONG).show();
+            })
             .setNegativeButton("CLOSE", null)
             .create();
         dialog.show();
@@ -768,6 +821,7 @@ public class MainActivity extends Activity {
         if (recognizer != null) recognizer.destroy();
         if (activeTimer != null) activeTimer.cancel();
         if (tts != null) { tts.stop(); tts.shutdown(); }
+        if (intelligence != null) intelligence.close();
         network.shutdownNow();
         super.onDestroy();
     }
