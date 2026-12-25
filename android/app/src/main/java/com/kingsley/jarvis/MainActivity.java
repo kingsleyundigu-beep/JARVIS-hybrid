@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
     private JarvisIntelligence intelligence;
     private boolean voiceEnabled = true;
     private CountDownTimer activeTimer;
+    private long activeTimerReminderId = -1;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -338,8 +339,10 @@ public class MainActivity extends Activity {
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 43);
                 }
                 if (activeTimer != null) activeTimer.cancel();
-                final long[] persistentTimerId = new long[]{ReminderScheduler.create(this,
-                        "Your countdown has finished.", System.currentTimeMillis() + local.timerMillis)};
+                if (activeTimerReminderId > 0) ReminderScheduler.cancel(this, activeTimerReminderId);
+                activeTimerReminderId = ReminderScheduler.create(this,
+                        "Your countdown has finished.", System.currentTimeMillis() + local.timerMillis);
+                final long persistentTimerId = activeTimerReminderId;
                 activeTimer = new CountDownTimer(local.timerMillis, 1000) {
                     @Override public void onTick(long remaining) {
                         long seconds = (remaining + 999) / 1000;
@@ -349,7 +352,8 @@ public class MainActivity extends Activity {
                         status.setText(String.format(Locale.UK, "TIMER  •  %02d:%02d:%02d", hours, minutes, secs));
                     }
                     @Override public void onFinish() {
-                        if (persistentTimerId[0] > 0) ReminderScheduler.cancel(MainActivity.this, persistentTimerId[0]);
+                        if (persistentTimerId > 0) ReminderScheduler.cancel(MainActivity.this, persistentTimerId);
+                        activeTimerReminderId = -1;
                         String done = "Your countdown has finished. Right on cue; punctuality is one of my more charming qualities.";
                         append("J.A.R.V.I.S.", done);
                         status.setText("LOCAL CORE READY");
