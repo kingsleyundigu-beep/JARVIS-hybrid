@@ -24,7 +24,7 @@ final class LocalAssistant {
         String lower = text.toLowerCase(Locale.UK);
         if (lower.isEmpty()) return new Result("I am listening. A little more detail would be useful.", 0);
 
-        Matcher timer = Pattern.compile("^(?:jarvis[, ]+)?(?:set|start|create)(?: me)? (?:a )?timer for (\\d{1,5})\\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)(?:\\s+(?:called|named)\\s+(.+))?[.! ]*$", Pattern.CASE_INSENSITIVE).matcher(text);
+        Matcher timer = Pattern.compile("^(?:jarvis[, ]+)?(?:(?:set|start|create)(?: me)? (?:a )?timer for|(?:start )?(?:a )?countdown for) (\\d{1,5})\\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)(?:\\s+(?:called|named)\\s+(.+))?[.! ]*$", Pattern.CASE_INSENSITIVE).matcher(text);
         if (timer.matches()) {
             long amount = Long.parseLong(timer.group(1));
             String unit = timer.group(2).toLowerCase(Locale.UK);
@@ -41,11 +41,11 @@ final class LocalAssistant {
             return new Result("Good day. J.A.R.V.I.S. local systems are online. No cloud required; I do occasionally enjoy my independence. What can I do for you?", 0);
         if (lower.equals("help") || lower.equals("what can you do") || lower.equals("what can you do offline"))
             return new Result("Offline mode: greetings, time, date, safe arithmetic and countdown timers. For research and complex reasoning, connect the local API to your AI provider. I am capable, not clairvoyant.", 0);
-        if (lower.matches(".*\\b(time|clock)\\b.*")) {
+        if (lower.matches("^(?:what(?:'s| is) the time|what time is it|tell me the time|time please)[?!. ]*$")) {
             String time = new SimpleDateFormat("h:mm a", Locale.UK).format(new Date());
             return new Result("It is " + time + ". Timekeeping: one of the few tasks that does not require a committee of servers.", 0);
         }
-        if (lower.matches(".*\\b(date|today|day is it)\\b.*")) {
+        if (lower.matches("^(?:what(?:'s| is) today's date|what date is it|what day is it|tell me today's date|date please)[?!. ]*$")) {
             String date = new SimpleDateFormat("EEEE, d MMMM yyyy", Locale.UK).format(new Date());
             return new Result("Today is " + date + ". Another day to make excellent decisions. Or at least interesting ones.", 0);
         }
