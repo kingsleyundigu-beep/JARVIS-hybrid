@@ -25,7 +25,7 @@ A lightweight native Android starter app for the J.A.R.V.I.S. hybrid assistant.
 Open this directory in Android Studio, or use Gradle 8.9 with JDK 17:
 
 ```sh
-gradle assembleDebug
+gradle testDebugUnitTest assembleDebug
 ```
 
 The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions also builds and uploads this APK as the `jarvis-debug-apk` artifact.
