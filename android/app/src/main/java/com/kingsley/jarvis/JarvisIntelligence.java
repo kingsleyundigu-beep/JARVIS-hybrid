@@ -82,7 +82,8 @@ final class JarvisIntelligence {
             Matcher pair = Pattern.compile("^(.+?)\\s+(?:is|are|=|:)\\s+(.+)$", Pattern.CASE_INSENSITIVE).matcher(statement);
             if (!pair.matches()) return new Result("I can remember that. Please phrase it as a fact, for example: 'Remember that my favourite colour is blue.'", "memory_clarify");
             memory.remember(pair.group(1), pair.group(2));
-            memory.setContext("last_intent", "memory");
+            memory.setContext("last_memory_key", pair.group(1).trim().toLowerCase(Locale.UK));
+            memory.setContext("last_memory_at", Long.toString(System.currentTimeMillis()));
             memory.record(text, "memory_save");
             return new Result("I'll keep that in my private on-device memory: " + pair.group(1).trim() + " is " + pair.group(2).trim() + ".", "memory_save");
         }
@@ -113,10 +114,20 @@ final class JarvisIntelligence {
         }
 
         Matcher correction = Pattern.compile("^(?:actually[, ]+|correction[, ]*) (.+?)\\s+(?:is|are|=)\\s+(.+)$", Pattern.CASE_INSENSITIVE).matcher(text);
-        if (correction.matches() && "memory".equals(memory.getContext("last_intent"))) {
-            memory.remember(correction.group(1), correction.group(2));
-            memory.record(text, "memory_update");
-            return new Result("Memory updated. The newer information replaces the earlier entry.", "memory_update");
+        if (correction.matches()) {
+            String previousKey = memory.getContext("last_memory_key");
+            String previousAt = memory.getContext("last_memory_at");
+            long savedAt = 0;
+            try { savedAt = previousAt == null ? 0 : Long.parseLong(previousAt); }
+            catch (NumberFormatException ignored) { }
+            String correctionKey = correction.group(1).trim().toLowerCase(Locale.UK);
+            if (previousKey != null && previousKey.equals(correctionKey) &&
+                    System.currentTimeMillis() - savedAt <= 10L * 60L * 1000L) {
+                memory.remember(correction.group(1), correction.group(2));
+                memory.setContext("last_memory_at", Long.toString(System.currentTimeMillis()));
+                memory.record("", "memory_update");
+                return new Result("Memory updated. The newer information replaces the earlier entry.", "memory_update");
+            }
         }
 
         if (lower.matches("^(?:help|what can you do|what can you do offline)[?!. ]*$")) {
