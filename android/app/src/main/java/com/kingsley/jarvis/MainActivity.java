@@ -323,6 +323,10 @@ public class MainActivity extends Activity {
         }
         JarvisIntelligence.Result understood = intelligence.understand(message);
         if (understood != null) {
+            if ("reminder_create".equals(understood.intent) && Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 43);
+            }
             intelligenceResult(understood.reply, understood.intent);
             return;
         }
@@ -330,6 +334,8 @@ public class MainActivity extends Activity {
         if (local != null) {
             if (local.timerMillis > 0) {
                 if (activeTimer != null) activeTimer.cancel();
+                final long[] persistentTimerId = new long[]{ReminderScheduler.create(this,
+                        "Your countdown has finished.", System.currentTimeMillis() + local.timerMillis)};
                 activeTimer = new CountDownTimer(local.timerMillis, 1000) {
                     @Override public void onTick(long remaining) {
                         long seconds = (remaining + 999) / 1000;
@@ -339,6 +345,7 @@ public class MainActivity extends Activity {
                         status.setText(String.format(Locale.UK, "TIMER  •  %02d:%02d:%02d", hours, minutes, secs));
                     }
                     @Override public void onFinish() {
+                        if (persistentTimerId[0] > 0) ReminderScheduler.cancel(MainActivity.this, persistentTimerId[0]);
                         String done = "Your countdown has finished. Right on cue; punctuality is one of my more charming qualities.";
                         append("J.A.R.V.I.S.", done);
                         status.setText("LOCAL CORE READY");
