@@ -138,22 +138,3 @@ final class ReminderScheduler {
         try { manager.notify((int) id, notification); } catch (SecurityException ignored) { }
     }
 }
-
-final class ReminderReceiver extends BroadcastReceiver {
-    @Override public void onReceive(Context context, Intent intent) {
-        if (intent == null || !"com.kingsley.jarvis.REMINDER".equals(intent.getAction())) return;
-        long id = intent.getLongExtra("reminder_id", -1);
-        String title = intent.getStringExtra("reminder_title");
-        if (id < 0 || title == null) return;
-        ReminderScheduler.complete(context, id);
-        ReminderScheduler.showNotification(context, id, title);
-    }
-}
-
-final class ReminderBootReceiver extends BroadcastReceiver {
-    @Override public void onReceive(Context context, Intent intent) {
-        if (intent != null && Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
-            ReminderScheduler.rescheduleAll(context);
-        }
-    }
-}
