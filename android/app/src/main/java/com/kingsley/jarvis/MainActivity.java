@@ -333,6 +333,10 @@ public class MainActivity extends Activity {
         LocalAssistant.Result local = LocalAssistant.respond(message);
         if (local != null) {
             if (local.timerMillis > 0) {
+                if (Build.VERSION.SDK_INT >= 33 &&
+                        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 43);
+                }
                 if (activeTimer != null) activeTimer.cancel();
                 final long[] persistentTimerId = new long[]{ReminderScheduler.create(this,
                         "Your countdown has finished.", System.currentTimeMillis() + local.timerMillis)};
