@@ -11,7 +11,8 @@ The Android assistant is offline-first. Its command interpretation, local memory
 3. **Memory layer** — `JarvisMemory` stores explicit facts in a private SQLite database, retrieves matching facts, records a small local activity trail and keeps a context marker for simple corrections.
 4. **Skill layer** — `PhoneActions` routes allow-listed phone commands; `LocalAssistant` handles greetings, date/time, safe arithmetic and a foreground-app countdown timer.
 5. **Planning layer** — the current local planner decomposes broad goals into a transparent sequence and asks for missing constraints. It does not claim that planned actions have been executed.
-6. **Optional online layer** — unknown requests stay local by default. The user may explicitly enable Online Fallback in AI & Voice Providers. Local skills always run first.
+6. **Reminder layer** — SQLite-backed reminders use Android's inexact idle-aware alarm API, deliver local notifications, and are restored after reboot. Countdown timers also schedule a persistent alarm so closing the dashboard does not discard the alert.
+7. **Optional online layer** — unknown requests stay local by default. The user may explicitly enable Online Fallback in AI & Voice Providers. Local skills always run first.
 
 ## Local memory examples
 
@@ -41,7 +42,7 @@ This is a deterministic local assistant, not a general-purpose neural language m
 - **Core brain:** expand intent grammar, entities, confidence scoring, clarification and command tests.
 - **Memory and knowledge:** searchable personal knowledge, user-controlled retention, export/import and optional encrypted sync.
 - **Reasoning and planning:** typed plans, precondition checks, approval gates, execution receipts and recovery after partial failure.
-- **Android automation:** persistent reminders, notification actions, supported Android intents and permission-aware workflows.
+- **Android automation:** notification actions, supported Android intents and permission-aware workflows.
 - **Voice/personality:** local command speech path, British English voice consistency and optional Fish Audio enhancement.
 - **Interface:** visible offline/online state, memory controls, plan preview and action confirmation surfaces.
 
