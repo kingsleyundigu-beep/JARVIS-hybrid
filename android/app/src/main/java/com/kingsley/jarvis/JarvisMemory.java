@@ -13,7 +13,7 @@ import java.util.Locale;
 /** Private, on-device structured memory. No network access and no external provider. */
 final class JarvisMemory extends SQLiteOpenHelper {
     private static final String DB_NAME = "jarvis_memory.db";
-    private static final int DB_VERSION = 1;
+    private static final int DB_VERSION = 2;
 
     JarvisMemory(Context context) { super(context, DB_NAME, null, DB_VERSION); }
 
@@ -24,7 +24,10 @@ final class JarvisMemory extends SQLiteOpenHelper {
     }
 
     @Override public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Future migrations must preserve user-owned memories.
+        if (oldVersion < 2) {
+            // Earlier builds stored raw user utterances. Remove them during upgrade.
+            db.execSQL("UPDATE activity SET utterance = ''");
+        }
     }
 
     void remember(String key, String value) {
