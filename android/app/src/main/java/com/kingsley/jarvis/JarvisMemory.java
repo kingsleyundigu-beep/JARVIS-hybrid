@@ -40,7 +40,7 @@ final class JarvisMemory extends SQLiteOpenHelper {
     String recall(String query) {
         String needle = normalize(query);
         if (needle.isEmpty()) return null;
-        String[] terms = needle.split("\\s+");
+        String[] terms = needle.replaceAll("\\b(my|the|a|an|is|are|what|whats|tell|me|about)\\b", " ").trim().split("\\s+");
         StringBuilder where = new StringBuilder();
         List<String> args = new ArrayList<>();
         for (String term : terms) {
