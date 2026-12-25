@@ -315,6 +315,25 @@ public class MainActivity extends Activity {
         if (message.isEmpty()) return;
         input.setText("");
         append("YOU", message);
+        if (message.equalsIgnoreCase("cancel timer") || message.equalsIgnoreCase("stop timer")) {
+            boolean hadActiveTimer = activeTimer != null || activeTimerReminderId > 0;
+            if (activeTimer != null) {
+                activeTimer.cancel();
+                activeTimer = null;
+            }
+            if (activeTimerReminderId > 0) {
+                ReminderScheduler.cancel(this, activeTimerReminderId);
+                activeTimerReminderId = -1;
+            }
+            int cancelled = ReminderScheduler.cancelCountdowns(this);
+            String reply = hadActiveTimer || cancelled > 0
+                    ? "Countdown cancelled. No alarm will interrupt your plans."
+                    : "There is no pending countdown to cancel.";
+            append("J.A.R.V.I.S.", reply);
+            status.setText("LOCAL CORE  •  TIMER CONTROL");
+            if (voiceEnabled && tts != null) tts.speak(reply, TextToSpeech.QUEUE_FLUSH, null, "jarvis-cancel-timer");
+            return;
+        }
         String phoneReply = PhoneActions.handle(this, message);
         if (phoneReply != null) {
             append("J.A.R.V.I.S.", phoneReply);
