@@ -40,7 +40,7 @@ final class JarvisIntelligence {
 
         Matcher forget = Pattern.compile("^(?:forget|delete|remove) (?:that )?(.+?)(?: from memory)?[.!]?$", Pattern.CASE_INSENSITIVE).matcher(text);
         if (forget.matches()) {
-            String key = forget.group(1).replaceFirst("(?i)^my ", "").trim();
+            String key = forget.group(1).trim();
             boolean removed = memory.forget(key);
             memory.record(text, "memory_forget");
             return new Result(removed ? "That memory has been removed from this device." : "I couldn't find a saved memory matching that description.", "memory_forget");
