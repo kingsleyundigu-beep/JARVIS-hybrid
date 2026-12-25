@@ -8,7 +8,7 @@ A lightweight native Android starter app for the J.A.R.V.I.S. hybrid assistant.
 - Android speech recognition for voice input (device speech service availability varies).
 - Android system Text-to-Speech using British English for offline/local replies and as a fallback.
 - Fish Audio MP3 playback for online AI replies through the backend, with automatic system-voice fallback.
-- On-device offline greetings, help, time/date, safe arithmetic and countdown timers.
+- Independent on-device intelligence core: deterministic intent recognition, local memory, contextual memory corrections, simple task planning, and safe offline command routing.\n- Private SQLite memory for facts and local activity; memory can be reviewed and cleared from the dashboard.\n- Offline-first routing: no backend or AI provider is contacted for unknown requests unless the user explicitly enables Online Fallback in AI & Voice Providers.\n- On-device offline greetings, help, time/date, safe arithmetic and countdown timers.
 - Editable backend URL, saved locally on the device.
 - Microphone permission is requested only when voice input or the wake-word listener is enabled.
 - Optional Porcupine foreground wake-word service designed to keep listening while the screen is off, with a persistent notification and a Stop control.
@@ -96,5 +96,5 @@ The app uses Android speech recognition for input. Local offline replies use And
 ## Security and limitations
 - This is an unsigned debug APK for development/testing, not a production release.
 - The backend URL can be configured, but secure device pairing, TLS, and authentication must be implemented before remote access.
-- The backend must be running and reachable for cloud chat and Fish Audio. The app contains a small offline command engine for greetings, help, time/date, arithmetic and one active countdown timer.
+- The backend is optional. The Android app's deterministic intelligence, memory and supported phone actions run locally. Optional online fallback and Fish Audio require the Windows backend and configured providers. Local memory is stored in app-private SQLite; uninstalling the app or clearing its app data removes that memory.
 - Do not commit signing keys, `local.properties`, API secrets or generated build outputs.
