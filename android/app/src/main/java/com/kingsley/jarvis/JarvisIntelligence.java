@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import android.os.Build;
+import android.content.pm.PackageManager;
 
 /**
  * Deterministic offline intelligence layer: intent classification, context,
@@ -19,13 +21,60 @@ final class JarvisIntelligence {
     }
 
     private final JarvisMemory memory;
+    private final Context context;
 
-    JarvisIntelligence(Context context) { memory = new JarvisMemory(context.getApplicationContext()); }
+    JarvisIntelligence(Context context) {
+        this.context = context.getApplicationContext();
+        memory = new JarvisMemory(this.context);
+    }
 
     Result understand(String raw) {
         String text = raw == null ? "" : raw.trim();
         String lower = text.toLowerCase(Locale.UK);
         if (text.isEmpty()) return new Result("I'm listening. A little more detail would help.", "clarify");
+
+        Matcher reminder = Pattern.compile("^(?:please )?remind me in (\\d{1,5})\\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?|days?)\\s+to (.+?)[.!]?$", Pattern.CASE_INSENSITIVE).matcher(text);
+        if (reminder.matches()) {
+            long amount;
+            try { amount = Long.parseLong(reminder.group(1)); }
+            catch (NumberFormatException invalid) { return new Result("That reminder interval is not valid.", "reminder_invalid"); }
+            String unit = reminder.group(2).toLowerCase(Locale.UK);
+            long multiplier = unit.startsWith("day") ? 86400000L :
+                    unit.startsWith("hour") || unit.startsWith("hr") ? 3600000L :
+                    unit.startsWith("minute") || unit.startsWith("min") ? 60000L : 1000L;
+            if (amount < 1 || amount > 365 || amount > Long.MAX_VALUE / multiplier)
+                return new Result("I can schedule reminders up to 365 days ahead.", "reminder_invalid");
+            long triggerAt = System.currentTimeMillis() + amount * multiplier;
+            String title = reminder.group(3).trim();
+            if (title.isEmpty()) return new Result("What should I remind you about?", "reminder_clarify");
+            long id = ReminderScheduler.create(context, title, triggerAt);
+            if (id < 1) return new Result("I couldn't save that reminder. Please try again.", "reminder_error");
+            boolean notificationsAllowed = Build.VERSION.SDK_INT < 33 ||
+                    context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            memory.record("", "reminder_create");
+            return new Result("Reminder #" + id + " saved on this phone for " +
+                    java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+                            .format(new java.util.Date(triggerAt)) +
+                    (notificationsAllowed ? ". I'll notify you even if the app is closed." :
+                            ". It is saved, but allow J.A.R.V.I.S. notifications in Android settings so the alert can appear."),
+                    "reminder_create");
+        }
+
+        if (lower.matches("^(?:show|list|view)(?: my)? reminders[?!. ]*$") ||
+                lower.matches("^(?:what are|show) my reminders[?!. ]*$")) {
+            List<ReminderScheduler.Reminder> reminders = ReminderScheduler.list(context);
+            if (reminders.isEmpty()) return new Result("You have no pending reminders. A remarkably clear schedule.", "reminder_list");
+            StringBuilder reply = new StringBuilder("Your pending reminders:\n");
+            for (ReminderScheduler.Reminder item : reminders) reply.append(ReminderScheduler.format(item)).append("\n");
+            return new Result(reply.toString().trim(), "reminder_list");
+        }
+
+        Matcher cancelReminder = Pattern.compile("^(?:cancel|delete|remove) reminder #?(\\d+)[.! ]*$", Pattern.CASE_INSENSITIVE).matcher(text);
+        if (cancelReminder.matches()) {
+            long id = Long.parseLong(cancelReminder.group(1));
+            boolean cancelled = ReminderScheduler.cancel(context, id);
+            return new Result(cancelled ? "Reminder #" + id + " cancelled." : "I couldn't find a pending reminder with that number.", "reminder_cancel");
+        }
 
         Matcher save = Pattern.compile("^(?:please )?(?:remember|note|save)(?: that)? (.+?)[.!]?$", Pattern.CASE_INSENSITIVE).matcher(text);
         if (save.matches()) {
