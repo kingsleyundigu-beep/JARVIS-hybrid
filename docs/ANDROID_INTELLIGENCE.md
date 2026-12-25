@@ -21,7 +21,7 @@ The Android assistant is offline-first. Its command interpretation, local memory
 - `Forget my favourite colour.`
 - `Actually my favourite colour is green.` immediately after a memory save updates that fact.
 
-Facts are stored on the phone in app-private SQLite. They are not uploaded to the backend. The dashboard provides a review and clear-facts control. Android app data removal or uninstall removes the database. This initial implementation does not synchronise memories across devices.
+Facts and pending reminders are stored on the phone in app-private SQLite. They are not uploaded to the backend. The dashboard provides a review and clear-facts control. The activity trail stores skill categories and timestamps only, not raw conversation text; database upgrades erase raw utterances recorded by earlier builds. Android app data removal or uninstall removes the database. This initial implementation does not synchronise memories across devices.
 
 ## Safety model
 
@@ -34,7 +34,7 @@ Facts are stored on the phone in app-private SQLite. They are not uploaded to th
 
 ## Current limits
 
-This is a deterministic local assistant, not a general-purpose neural language model. It understands the command families implemented in its local skills; arbitrary conversation, open-ended factual questions and broad world knowledge remain limited offline. The current planner is a structured checklist generator, not an autonomous agent. Location-triggered reminders, robust natural-language dates, multi-step action execution with confirmations, semantic memory search, import/export, encrypted memory backup and cross-device sync are not yet implemented.
+This is a deterministic local assistant, not a general-purpose neural language model. It understands the command families implemented in its local skills; arbitrary conversation, open-ended factual questions and broad world knowledge remain limited offline. The current planner is a structured checklist generator, not an autonomous agent. Location-triggered reminders, calendar-style date parsing, multi-step action execution with confirmations, semantic memory search, import/export, encrypted memory backup and cross-device sync are not yet implemented. Reminder alarms use Android's inexact scheduling to respect battery policy; delivery may be delayed by Doze or manufacturer battery management. Notifications require the user to grant notification permission on Android 13 and newer. Force-stopping the app can prevent alarms from running until the app is opened again.
 
 ## Roadmap
 
