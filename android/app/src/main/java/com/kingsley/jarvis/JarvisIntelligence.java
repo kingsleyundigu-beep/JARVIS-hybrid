@@ -113,7 +113,7 @@ final class JarvisIntelligence {
             if (lower.startsWith("do you remember")) return new Result("I don't have a saved memory matching that yet. You can teach me with 'Remember that…'.", "memory_recall");
         }
 
-        Matcher correction = Pattern.compile("^(?:actually[, ]+|correction[, ]*) (.+?)\\s+(?:is|are|=)\\s+(.+)$", Pattern.CASE_INSENSITIVE).matcher(text);
+        Matcher correction = Pattern.compile("^(?:actually|correction)[, ]+(.+?)\\s+(?:is|are|=)\\s+(.+)$", Pattern.CASE_INSENSITIVE).matcher(text);
         if (correction.matches()) {
             String previousKey = memory.getContext("last_memory_key");
             String previousAt = memory.getContext("last_memory_at");
