@@ -74,9 +74,10 @@ final class JarvisMemory extends SQLiteOpenHelper {
         return getWritableDatabase().delete("facts", "memory_key = ?", new String[]{cleanKey}) > 0;
     }
 
+    /** Record only the skill category and timestamp; never persist raw conversation text. */
     void record(String utterance, String intent) {
         ContentValues row = new ContentValues();
-        row.put("utterance", utterance == null ? "" : utterance);
+        row.put("utterance", "");
         row.put("intent", intent == null ? "unknown" : intent);
         row.put("created_at", System.currentTimeMillis());
         getWritableDatabase().insert("activity", null, row);
