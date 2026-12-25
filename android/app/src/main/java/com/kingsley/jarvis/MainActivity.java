@@ -151,7 +151,7 @@ public class MainActivity extends Activity {
         clockPanel.addView(clock);
         TextView date = label(new java.text.SimpleDateFormat("EEE, dd MMM yyyy", Locale.UK).format(new java.util.Date()), 9, Color.LTGRAY);
         clockPanel.addView(date);
-        TextView location = label("HOME SYSTEM  •  ONLINE", 8, Color.rgb(91, 196, 228));
+        TextView location = label("LOCAL CORE  •  OFFLINE FIRST", 8, Color.rgb(91, 196, 228));
         location.setPadding(0, dp(6), 0, 0);
         clockPanel.addView(location);
         topPanels.addView(clockPanel, new LinearLayout.LayoutParams(0, dp(104), 1));
@@ -708,7 +708,7 @@ public class MainActivity extends Activity {
         TextView details = label(
             "OPENAI AI  •  CHECKING...\\nFISH AUDIO VOICE  •  CHECKING...\\n\\n" +
             "VOICE REFERENCE ID\\n29c31f6e158c4c8f84c14f9f3d8ba008\\n\\n" +
-            "Your private provider keys belong on your Windows backend, not inside this APK.\\n\\n" +
+            "Local intelligence always runs first. Online fallback is optional and starts OFF. Provider keys belong on your Windows backend, not inside this APK.\\n\\n" +
             "On your PC, open the JARVIS-hybrid project folder and create or edit the private .env file in the project root. Add these entries:\\n\\n" +
             "OPENAI_API_KEY=your_openai_key\\nFISH_API_KEY=your_fish_audio_key\\nFISH_AUDIO_REFERENCE_ID=29c31f6e158c4c8f84c14f9f3d8ba008\\n\\n" +
             "Save .env and restart the backend. Never share these keys or commit .env to GitHub.",
