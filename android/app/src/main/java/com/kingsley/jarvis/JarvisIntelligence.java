@@ -47,6 +47,7 @@ final class JarvisIntelligence {
             long triggerAt = System.currentTimeMillis() + amount * multiplier;
             String title = reminder.group(3).trim();
             if (title.isEmpty()) return new Result("What should I remind you about?", "reminder_clarify");
+            if (title.length() > 180) return new Result("Please keep reminder titles under 180 characters.", "reminder_invalid");
             long id = ReminderScheduler.create(context, title, triggerAt);
             if (id < 1) return new Result("I couldn't save that reminder. Please try again.", "reminder_error");
             boolean notificationsAllowed = Build.VERSION.SDK_INT < 33 ||
@@ -69,7 +70,7 @@ final class JarvisIntelligence {
             return new Result(reply.toString().trim(), "reminder_list");
         }
 
-        Matcher cancelReminder = Pattern.compile("^(?:cancel|delete|remove) reminder #?(\\d+)[.! ]*$", Pattern.CASE_INSENSITIVE).matcher(text);
+        Matcher cancelReminder = Pattern.compile("^(?:cancel|delete|remove) reminder #?(\\d{1,9})[.! ]*$", Pattern.CASE_INSENSITIVE).matcher(text);
         if (cancelReminder.matches()) {
             long id = Long.parseLong(cancelReminder.group(1));
             boolean cancelled = ReminderScheduler.cancel(context, id);
