@@ -112,7 +112,7 @@ final class JarvisIntelligence {
             if (lower.startsWith("do you remember")) return new Result("I don't have a saved memory matching that yet. You can teach me with 'Remember that…'.", "memory_recall");
         }
 
-        Matcher correction = Pattern.compile("^(?:actually|correction[, ]*) (.+?)\\s+(?:is|are|=)\\s+(.+)$", Pattern.CASE_INSENSITIVE).matcher(text);
+        Matcher correction = Pattern.compile("^(?:actually[, ]+|correction[, ]*) (.+?)\\s+(?:is|are|=)\\s+(.+)$", Pattern.CASE_INSENSITIVE).matcher(text);
         if (correction.matches() && "memory".equals(memory.getContext("last_intent"))) {
             memory.remember(correction.group(1), correction.group(2));
             memory.record(text, "memory_update");
@@ -120,7 +120,7 @@ final class JarvisIntelligence {
         }
 
         if (lower.matches("^(?:help|what can you do|what can you do offline)[?!. ]*$")) {
-            return new Result("I work offline for supported tasks: remember and recall facts, open supported apps, control selected phone functions, calculate, tell the time and date, and run countdowns. I can also break a request into steps and explain which permissions an action needs. Online research is optional, not required for my core functions.", "help");
+            return new Result("I work offline for supported tasks: remember and recall facts, schedule persistent reminders, list or cancel reminders, open supported apps, control selected phone functions, calculate, tell the time and date, and run countdowns that can alert you after the app closes. I can also break a request into steps. Online research is optional, not required for my core functions.", "help");
         }
 
         if (lower.startsWith("plan ") || lower.startsWith("help me plan ") || lower.startsWith("break down ")) {
