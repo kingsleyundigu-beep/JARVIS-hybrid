@@ -42,7 +42,7 @@ final class JarvisIntelligence {
             long multiplier = unit.startsWith("day") ? 86400000L :
                     unit.startsWith("hour") || unit.startsWith("hr") ? 3600000L :
                     unit.startsWith("minute") || unit.startsWith("min") ? 60000L : 1000L;
-            if (amount < 1 || amount > 365 || amount > Long.MAX_VALUE / multiplier)
+            if (amount < 1 || amount * multiplier > 365L * 86400000L)
                 return new Result("I can schedule reminders up to 365 days ahead.", "reminder_invalid");
             long triggerAt = System.currentTimeMillis() + amount * multiplier;
             String title = reminder.group(3).trim();
