@@ -54,9 +54,9 @@ def local_reply(message: str, now: datetime | None = None) -> str | None:
         return ("Offline mode: greetings, time, date, arithmetic and countdown timers. "
                 "For research and complex reasoning, connect the local API to your AI provider. "
                 "I am capable, not clairvoyant.")
-    if re.search(r"\b(time|clock)\b", text):
+    if re.fullmatch(r"(?:what(?:'s| is) the time|what time is it|tell me the time|time please)[?!. ]*", text):
         return f"It is {current.strftime('%I:%M %p').lstrip('0')}."
-    if re.search(r"\b(date|today|day is it)\b", text):
+    if re.fullmatch(r"(?:what(?:'s| is) today's date|what date is it|what day is it|tell me today's date|date please)[?!. ]*", text):
         return f"Today is {current.strftime('%A, %d %B %Y')}."
     match = re.fullmatch(r"(?:calculate|what is|what's)\s+(.+?)[?]?", text)
     if match:
@@ -68,7 +68,7 @@ def local_reply(message: str, now: datetime | None = None) -> str | None:
 def parse_timer(message: str) -> tuple[int, str] | None:
     """Return (seconds, label) for a simple natural-language countdown request."""
     match = re.search(
-        r"\b(?:set|start|create)\s+(?:a\s+)?timer\s+for\s+(\d+)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)"
+        r"\b(?:(?:set|start|create)\s+(?:a\s+)?timer\s+for|(?:start\s+)?(?:a\s+)?countdown\s+for)\s+(\d+)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)"
         r"(?:\s+(?:called|named)\s+(.+?))?\s*[.!]?$",
         message.strip(), re.IGNORECASE,
     )
